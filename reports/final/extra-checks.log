@@ -1,0 +1,11 @@
+ActualCheck OK | exit 0 | axiom reports 171 / 171 | Classical.choice, Quot.sound, propext
+Audit OK | exit 0 | axiom reports 96 / 96 | Classical.choice, Quot.sound, propext
+EndCheck OK | exit 0 | axiom reports 121 / 121 | Classical.choice, Quot.sound, propext
+FirstCheck OK | exit 0 | axiom reports 3 / 3 | Classical.choice, Quot.sound, propext
+GridCheck OK | exit 0 | axiom reports 10 / 10 | Classical.choice, Quot.sound, propext
+PlaceCheck OK | exit 0 | axiom reports 77 / 77 | Classical.choice, Quot.sound, propext
+SquareCheck OK | exit 0 | axiom reports 36 / 36 | Classical.choice, Quot.sound, propext
+WalkCheck OK | exit 0 | axiom reports 6 / 6 | Classical.choice, Quot.sound, propext
+TestInit OK | exit 0 | axiom reports 0 / 0 | none
+Supplementary axiom reports: 520 | distinct printed declaration names: 506
+All supplemental reader checks passed. These are separate from the 244-module kernel replay.

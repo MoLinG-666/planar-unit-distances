@@ -1,0 +1,12 @@
+docs 6 files preserved byte for byte in archive/docs 
+paper 11 files preserved byte for byte in archive/paper 
+baseT 11 files preserved byte for byte in archive/baseT 
+baseNext 11 files preserved byte for byte in baseNext 
+lean/UD-Lean-v1 275 files preserved byte for byte in archive/UD-Lean-v1 
+lean/UD-Lean-v2 275 files preserved byte for byte in lean/UD-Lean-v2 
+proof36 9 files preserved byte for byte in proof36 
+proof52 9 files preserved byte for byte in archive/proof52 (including two early files saved under archive/build/early-typeset)
+reports/v1 6 files preserved byte for byte in archive/UD-Lean-v1/reports 
+reports/v2 6 files preserved byte for byte in lean/UD-Lean-v2/reports 
+All 36 original project utility sources preserved in utilities/ or archive/utilities/.
+Excludes downloaded tool binaries, release metadata, render previews, text extractions and generated caches.

@@ -1,0 +1,7 @@
+Recreate UD-36 Markdown and Typst from baseNext (direct typeset.py run)
+pandoc 3.9
+158 display formulas 0 unparsed tags /dev/shm/ud-reprod.Ud7HKUYr/UD-36.typ
+pages 20 pdf 979294
+Identical UD-36.md
+Identical UD-36.typ
+UD-36 rebuilt page text and raster samples at 72 dpi matched on all 20 pages.

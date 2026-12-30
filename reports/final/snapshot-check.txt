@@ -1,0 +1,9 @@
+UD-Lean-v1.zip SHA-256 b32ab50cd25ba96c44cb4af54145a8664f04da39210df17c75b445bd72ee7709
+archive/UD-Lean-v1 matches all 275 files byte for byte.
+UD-Lean-v2.zip SHA-256 68b0e4eccc33e70c985c3973ea47fdaafc7818cd25eb00e419e2347718b5817c
+lean/UD-Lean-v2 matches all 275 files byte for byte.
+UD-36.zip SHA-256 389a188afbe1973a3bac6d65f2443bf3056e52244a3bd10a3241bc9df01d064c
+proof36 matches all 9 files byte for byte.
+UD-52.zip SHA-256 a04d8abe4dfdd18aecc31e0dcafc7fae933b539f25ee34b4133069d2f417359f
+archive/proof52 matches all 7 files byte for byte.
+All four earlier file sets preserved.

@@ -1,0 +1,12 @@
+theorem k_rich_unit_circles : ∀ (b : ℝ),
+  2 < b →
+    ∃ C δ,
+      0 < C ∧
+        0 < δ ∧
+          ∀ (P : Finset ℂ) (k : ℕ),
+            2 ≤ k →
+              ↑k ≤ ↑P.card ^ δ →
+                {q | k ≤ {x ∈ P | dist x q = 1}.card}.Finite ∧
+                  ↑{q | k ≤ {x ∈ P | dist x q = 1}.card}.ncard ≤ C * ↑P.card ^ 2 / ↑k ^ b :=
+RichCircles.allRichCentres
+'k_rich_unit_circles' depends on axioms: [propext, Classical.choice, Quot.sound]

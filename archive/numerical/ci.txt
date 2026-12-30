@@ -1,0 +1,2 @@
+Integral via -phi Lap(phi) 323051315641/11812500000
+All transformed coefficients strictly positive [23232, 23232, 23232, 23232, 23232, 23232]

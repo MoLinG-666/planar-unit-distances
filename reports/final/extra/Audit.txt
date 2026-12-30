@@ -1,0 +1,692 @@
+def RichCircles.RichCircleBound : Prop :=
+∀ (b : ℝ),
+  2 < b →
+    ∃ C δ,
+      0 < C ∧
+        0 < δ ∧
+          ∀ (P Q : Finset ℂ) (k : ℕ),
+            2 ≤ k → ↑k ≤ ↑P.card ^ δ → (∀ q ∈ Q, RichCircles.Rich P k q) → ↑Q.card * ↑k ^ b ≤ C * ↑P.card ^ 2
+def RichCircles.Rich : Finset ℂ → ℕ → ℂ → Prop :=
+fun P k q => k ≤ {p ∈ P | dist p q = 1}.card
+def RichCircles.RelationLaw.{u_1, u_2} : {K : Type u_1} → {I : Type u_2} → [Field K] → (I → RichCircles.J → K) → Prop :=
+fun {K} {I} [Field K] u =>
+  ∀ (c : RichCircles.J → RichCircles.J → K),
+    (∀ (a : RichCircles.J), c a a = 0) →
+      (∀ (i : I), ∑ a, ∑ b, c a b * (u i a / u i b) = 0) →
+        (∀ (a b : RichCircles.J), c a b = -c b a) ∧ ∀ (i : I) (a : RichCircles.J), ∑ b, c a b * (u i b + (u i b)⁻¹) = 0
+RichCircles.noTable.{u_1, u_2} {K : Type u_1} {I : Type u_2} [Field K] [NumberField K] {u : I → RichCircles.J → K}
+  {v : RichCircles.J → K} {d : RichCircles.J → RichCircles.J → K} {S ε C : ℝ} (m : RichCircles.Minimal u v d)
+  (law : RichCircles.RelationLaw u) (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (hv : ∀ (j : RichCircles.J), v j ≠ 0) (hd : ∀ (a b : RichCircles.J), RichCircles.h (d a b) ≤ C * (1 + 2 * ε * S))
+  (ht : ∀ (i : I) (a b : RichCircles.J), RichCircles.h (RichCircles.rect (u i) v a b) ≤ 2 * ε * S)
+  (large : ∀ (i : I) (j : RichCircles.J), S / 4 ≤ RichCircles.h (u i j)) (pos : 0 < S)
+  (scale : 8 * (Real.log 6 + 6 * C) < S) (accuracy : 96 * (C + 1) * ε ≤ 1) : False
+'RichCircles.chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.weightedTent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.integrateMinority' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.minorityLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.recoverSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.sumProducts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.heightFromSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.entryBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.witnessRow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.smallEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.noTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RichCircles.Stable.{u_1, u_2} : {K : Type u_1} → {I : Type u_2} → [Field K] → (I → RichCircles.J → K) → Prop :=
+fun {K} {I} [Field K] u =>
+  ∀ (c : RichCircles.J → RichCircles.J → K),
+    (∀ (a : RichCircles.J), c a a = 0) →
+      (∀ (i : I), RichCircles.ratioForm c (u i) = 0) →
+        ∀ (i : I) (x : RichCircles.J → K),
+          (∀ (a : RichCircles.J), x a = u i a ∨ x a = (u i a)⁻¹) → RichCircles.ratioForm c x = 0
+def RichCircles.RootChoiceClaim.{u_3, u_4} : Type u_3 → (K : Type u_4) → [Field K] → Prop :=
+fun I K [Field K] =>
+  ∀ (φ : K →+* ℂ) (u : I → RichCircles.J → K) (p : I → ℂ) (b : RichCircles.J → ℂ),
+    Function.Injective b →
+      RichCircles.Detects p 256 →
+        RichCircles.ChordData φ u p b → (∀ (i : I) (j : RichCircles.J), u i j ≠ 0) → RichCircles.Stable u
+RichCircles.sixAnchorsOfRootChoice.{u_1, u_2} {K : Type u_1} {I : Type u_2} [Field K] {φ : K →+* ℂ}
+  {u : I → RichCircles.J → K} {p : I → ℂ} {b : RichCircles.J → ℂ} [NumberField K]
+  (roots : RichCircles.RootChoiceClaim I K) (ref : I) (distinct : Function.Injective b)
+  (det : RichCircles.Detects p 256) (ch : RichCircles.ChordData φ u p b) (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  {H : ℝ} (hn : 0 ≤ H) (ht : ∀ (i : I) (a b : RichCircles.J), RichCircles.h (RichCircles.rect (u i) (u ref) a b) ≤ H) :
+  ∃ i j, RichCircles.h (u i j) ≤ Real.log 6 + 6 * (RichCircles.coeffConstant * (1 + H) + H)
+'RichCircles.descend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.shortRelation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.twoForms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.chordDependence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.boundedMinimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.sixAnchorsOfRelationLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.skewFromFlips' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.annihilateAway' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.pairAway' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.removeExceptional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.lawFromStable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.sixAnchorsOfRootChoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+RichCircles.transferRatio.{u_1} {I : Type u_1} {b : RichCircles.J → ℂ} {p : I → ℂ} {q : ℂ} (hb : Function.Injective b)
+  (det : RichCircles.Detects p 256) {u : I → RichCircles.J → ℂ} (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (ch : ∀ (i : I) (j : RichCircles.J), u i j + (u i j)⁻¹ = RichCircles.values b (p i) j)
+  (c : RichCircles.J → RichCircles.J → ℂ) (rel : ∀ (i : I), RichCircles.ratioForm c (u i) = 0) {x : RichCircles.J → ℂ}
+  (hx : ∀ (j : RichCircles.J), x j ≠ 0) (hx' : ∀ (j : RichCircles.J), x j + (x j)⁻¹ = RichCircles.values b q j) :
+  RichCircles.ratioForm c x = 0
+RichCircles.independentRoots.{u_3, u_4} (I : Type u_3) (K : Type u_4) [Field K] : RichCircles.RootChoiceClaim I K
+RichCircles.chordRelationLaw.{u_1, u_2} {I : Type u_1} {b : RichCircles.J → ℂ} {p : I → ℂ} {K : Type u_2} [Field K]
+  {φ : K →+* ℂ} {u : I → RichCircles.J → K} (hb : Function.Injective b) (det : RichCircles.Detects p 256)
+  (ch : RichCircles.ChordData φ u p b) (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0) : RichCircles.RelationLaw u
+RichCircles.sixAnchors.{u_1, u_2} {I : Type u_1} {K : Type u_2} [Field K] {p : I → ℂ} [NumberField K]
+  {u : I → RichCircles.J → K} {H : ℝ} {φ : K →+* ℂ} {b : RichCircles.J → ℂ} (distinct : Function.Injective b)
+  (det : RichCircles.Detects p 256)
+  (ch : ∀ (i : I) (j : RichCircles.J), φ (u i j) + (φ (u i j))⁻¹ = 2 - ↑(dist (p i) (b j) ^ 2))
+  (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (rectangles :
+    ∀ (i r : I), i ≠ r → ∀ (j k : RichCircles.J), j ≠ k → RichCircles.h (u i j * u r k / (u i k * u r j)) ≤ H) :
+  ∃ i j, RichCircles.h (u i j) ≤ RichCircles.sixAnchorConstant * (1 + H)
+RichCircles.noLargeRotations.{u_1, u_2} {I : Type u_1} {K : Type u_2} [Field K] {p : I → ℂ} [NumberField K]
+  {u : I → RichCircles.J → K} {φ : K →+* ℂ} {b : RichCircles.J → ℂ} {S ε : ℝ} (distinct : Function.Injective b)
+  (det : RichCircles.Detects p 256) (ch : RichCircles.ChordData φ u p b) (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (small :
+    ∀ (i r : I), i ≠ r → ∀ (j k : RichCircles.J), j ≠ k → RichCircles.h (u i j * u r k / (u i k * u r j)) ≤ 2 * ε * S)
+  (large : ∀ (i : I) (j : RichCircles.J), S / 4 ≤ RichCircles.h (u i j)) (scale : 8 * RichCircles.sixAnchorConstant < S)
+  (accuracy : 16 * RichCircles.sixAnchorConstant * ε ≤ 1) : False
+'RichCircles.independentDiscs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.normDetect' depends on axioms: [propext, Quot.sound]
+'RichCircles.keepNonSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Weight.norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.adjoinStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.sixTower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.transferW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.transferRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.independentRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.chordRelationLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.heightNormalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.sixAnchorConstant_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.sixAnchors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.noLargeRotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+RichCircles.Walk.Graph.fourEdgePartition.{u_1, u_2} {P : Type u_1} {Q : Type u_2} [Fintype P] [Fintype Q] [Nonempty P]
+  (G : Graph P Q) {δ : ℝ} (hd : 0 < δ) (hu : δ < 1 / 2) (rep : 1 / G.dQ ≤ δ ^ 4 / 4) :
+  ∃ π,
+    ↑π.size ≤ 2 ^ (8 / δ ^ 8 * Real.log (G.K + 1)) ∧
+      ∀ (g : P → ℝ), (∀ (x : P), |g x| ≤ 1) → (G.κ.E fun q => |G.m g q - π.mean G.κ (G.m g) (π.tag q)|) ≤ 2 * δ
+RichCircles.Walk.Graph.simultaneousTests.{u_1, u_2, u_3} {P : Type u_1} {Q : Type u_2} [Fintype P] [Fintype Q]
+  [Nonempty P] (G : Graph P Q) {δ : ℝ} (hd : 0 < δ) (hu : δ < 1 / 2) (rep : 1 / G.dQ ≤ δ ^ 4 / 4) :
+  ∃ π,
+    ↑π.size ≤ 2 ^ G.exponent δ ∧
+      G.Good δ π ∧
+        ∀ (L : Type u_3) (ℓ : P → L) (score : L → ℝ), (∀ (a : L), |score a| ≤ 1) → π.error G.κ (G.m (score ∘ ℓ)) ≤ 2 * δ
+RichCircles.Walk.Graph.simultaneousGrids.{u_1, u_2, u_4} {P : Type u_1} {Q : Type u_2} [Fintype P] [Fintype Q]
+  [Nonempty P] (G : Graph P Q) {δ : ℝ} (hd : 0 < δ) (hu : δ < 1 / 2) (rep : 1 / G.dQ ≤ δ ^ 4 / 4) :
+  ∃ part,
+    ↑part.size ≤ 2 ^ (8 / δ ^ 8 * Real.log (G.K + 1)) ∧
+      G.Good δ part ∧
+        ∀ (A : Type u_4) [inst : Fintype A] (pointLabel : P → A) (centerLabel : Q → A),
+          |G.paths part pointLabel centerLabel pathScore -
+                1 / 2 *
+                  G.inc.E fun e => ∑ c, (freq (G.points e.2) pointLabel c - freq (G.group part e) centerLabel c) ^ 2| ≤
+            4 * δ
+'RichCircles.Walk.Graph.transpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.offDiagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.rhoBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.domination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.repairCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.branchSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.walkCorrelation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Partition.cutGain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Partition.preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.refineStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.stateBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.fourEdgePartition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.simultaneousTests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.groupEval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.signedIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.signedEstimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.signPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.signSquares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.recoverScore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.recoverGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.gridEstimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.simultaneousGrids' depends on axioms: [propext, Classical.choice, Quot.sound]
+RichCircles.Walk.Graph.simultaneousFamily.{u_1, u_2, u_4, u_5} {P : Type u_1} {Q : Type u_2} [Fintype P] [Fintype Q]
+  [Nonempty P] (G : Graph P Q) {δ : ℝ} (hd : 0 < δ) (hu : δ < 1 / 2) (rep : 1 / G.dQ ≤ δ ^ 4 / 4) :
+  ∃ π,
+    ↑π.size ≤ 2 ^ (8 / δ ^ 8 * Real.log (G.K + 1)) ∧
+      G.Good δ π ∧
+        ∀ (I : Type u_4) (A : I → Type u_5) (f : (i : I) → P → A i) (b : (i : I) → Q → A i) (i : I),
+          |G.paths π (f i) (b i) pathScore -
+                1 / 2 *
+                  G.inc.E fun e =>
+                    ∑ c ∈ occupied (f i) (b i), (freq (G.points e.2) (f i) c - freq (G.group π e) (b i) c) ^ 2| ≤
+            4 * δ
+'RichCircles.Walk.Graph.anyGrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.simultaneousFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure RichCircles.Cuts.Params : Type
+number of parameters: 0
+fields:
+  RichCircles.Cuts.Params.H : ℝ
+  RichCircles.Cuts.Params.δ : ℝ
+  RichCircles.Cuts.Params.ρ : ℝ
+  RichCircles.Cuts.Params.τ : ℝ
+  RichCircles.Cuts.Params.η : ℝ
+  RichCircles.Cuts.Params.hH : 1 ≤ self.H
+  RichCircles.Cuts.Params.hd : 0 ≤ self.δ
+  RichCircles.Cuts.Params.hr : 0 ≤ self.ρ
+  RichCircles.Cuts.Params.hr1 : self.ρ ≤ 1
+  RichCircles.Cuts.Params.ht : 0 ≤ self.τ
+  RichCircles.Cuts.Params.he : 0 ≤ self.η
+constructor:
+  RichCircles.Cuts.Params.mk (H δ ρ τ η : ℝ) (hH : 1 ≤ H) (hd : 0 ≤ δ) (hr : 0 ≤ ρ) (hr1 : ρ ≤ 1) (ht : 0 ≤ τ)
+    (he : 0 ≤ η) : Params
+structure RichCircles.Cuts.Place.{u_2} (X : Type u_2) : Type u_2
+number of parameters: 1
+fields:
+  RichCircles.Cuts.Place.law : Mass X
+  RichCircles.Cuts.Place.subprob : self.law.total ≤ 1
+  RichCircles.Cuts.Place.jump : X → Jump
+  RichCircles.Cuts.Place.k : Kernel
+  RichCircles.Cuts.Place.L : ℝ
+  RichCircles.Cuts.Place.R : ℝ
+  RichCircles.Cuts.Place.ordered : self.L ≤ self.R
+  RichCircles.Cuts.Place.cap : ℝ
+  RichCircles.Cuts.Place.cap0 : 0 ≤ self.cap
+  RichCircles.Cuts.Place.tail0 : 0 ≤ self.k.tail
+  RichCircles.Cuts.Place.bound : ∀ (i : X), (self.jump i).c + 4 * self.k.cost ≤ self.cap
+constructor:
+  RichCircles.Cuts.Place.mk.{u_2} {X : Type u_2} (law : Mass X) (subprob : law.total ≤ 1) (jump : X → Jump) (k : Kernel)
+    (L R : ℝ) (ordered : L ≤ R) (cap : ℝ) (cap0 : 0 ≤ cap) (tail0 : 0 ≤ k.tail)
+    (bound : ∀ (i : X), (jump i).c + 4 * k.cost ≤ cap) : Place X
+structure RichCircles.Cuts.Site.{u_2} (P : Params) (X : Type u_2) : Type u_2
+number of parameters: 2
+fields:
+  RichCircles.Cuts.Site.p : Place X
+  RichCircles.Cuts.Site.chart : Charts self.p.k
+  RichCircles.Cuts.Site.f : ℝ → ℝ
+  RichCircles.Cuts.Site.Z : ℝ → ℝ
+  RichCircles.Cuts.Site.fail : ℝ → ℝ
+  RichCircles.Cuts.Site.gapR : ℝ → ℝ
+  RichCircles.Cuts.Site.gapC : ℝ → ℝ
+  RichCircles.Cuts.Site.pad : ℝ
+  RichCircles.Cuts.Site.pad0 : 0 ≤ self.pad
+  RichCircles.Cuts.Site.f0 : ∀ (s : ℝ), 0 ≤ self.f s
+  RichCircles.Cuts.Site.f1 : ∀ (s : ℝ), self.f s ≤ 1 / 2
+  RichCircles.Cuts.Site.i0 : ∀ (s : ℝ), 0 ≤ self.fail s
+  RichCircles.Cuts.Site.z0 : ∀ (s : ℝ), 0 ≤ self.Z s
+  RichCircles.Cuts.Site.z1 : ∀ (s : ℝ), self.Z s ≤ 1
+  RichCircles.Cuts.Site.r0 : ∀ (s : ℝ), 0 ≤ self.gapR s
+  RichCircles.Cuts.Site.c0 : ∀ (s : ℝ), 0 ≤ self.gapC s
+  RichCircles.Cuts.Site.fi : MeasureTheory.Integrable self.f MeasureTheory.volume
+  RichCircles.Cuts.Site.f2i : MeasureTheory.Integrable (fun s => self.f s ^ 2) MeasureTheory.volume
+  RichCircles.Cuts.Site.fzi : MeasureTheory.Integrable (fun s => self.f s * self.Z s) MeasureTheory.volume
+  RichCircles.Cuts.Site.ii : MeasureTheory.Integrable self.fail MeasureTheory.volume
+  RichCircles.Cuts.Site.ri : MeasureTheory.Integrable self.gapR MeasureTheory.volume
+  RichCircles.Cuts.Site.ci : MeasureTheory.Integrable self.gapC MeasureTheory.volume
+  RichCircles.Cuts.Site.off : ∀ (s : ℝ),
+      ¬self.p.center s → self.gapR s = 0 ∧ self.gapC s = 0 ∧ self.Z s = 0 ∧ self.f s ≤ P.τ
+  RichCircles.Cuts.Site.tip : self.gapR self.p.R = self.gapC self.p.R
+  RichCircles.Cuts.Site.diameter : ∀ (s : ℝ),
+      self.p.center s → self.Z s ≤ P.ρ + self.p.law.E fun i => (self.p.jump i).possible self.pad s
+  RichCircles.Cuts.Site.central : ∀ᵐ (s : ℝ),
+      self.p.center s →
+        Nonempty (Inside P (self.f s) (self.fail s) (self.Z s)) ∧
+          Nonempty (Square P (self.p.row self.chart s) (self.gapR s)) ∧
+            Nonempty (Square P (self.p.col self.chart s) (self.gapC s))
+  RichCircles.Cuts.Site.external : ∀ᵐ (s : ℝ),
+      ¬self.p.center s →
+        Nonempty
+          (Outside P (self.f s) (self.fail s)
+            (if s < self.p.L then self.p.row self.chart s else self.p.col self.chart s))
+constructor:
+  RichCircles.Cuts.Site.mk.{u_2} {P : Params} {X : Type u_2} (p : Place X) (chart : Charts p.k)
+    (f Z fail gapR gapC : ℝ → ℝ) (pad : ℝ) (pad0 : 0 ≤ pad) (f0 : ∀ (s : ℝ), 0 ≤ f s) (f1 : ∀ (s : ℝ), f s ≤ 1 / 2)
+    (i0 : ∀ (s : ℝ), 0 ≤ fail s) (z0 : ∀ (s : ℝ), 0 ≤ Z s) (z1 : ∀ (s : ℝ), Z s ≤ 1) (r0 : ∀ (s : ℝ), 0 ≤ gapR s)
+    (c0 : ∀ (s : ℝ), 0 ≤ gapC s) (fi : MeasureTheory.Integrable f MeasureTheory.volume)
+    (f2i : MeasureTheory.Integrable (fun s => f s ^ 2) MeasureTheory.volume)
+    (fzi : MeasureTheory.Integrable (fun s => f s * Z s) MeasureTheory.volume)
+    (ii : MeasureTheory.Integrable fail MeasureTheory.volume) (ri : MeasureTheory.Integrable gapR MeasureTheory.volume)
+    (ci : MeasureTheory.Integrable gapC MeasureTheory.volume)
+    (off : ∀ (s : ℝ), ¬p.center s → gapR s = 0 ∧ gapC s = 0 ∧ Z s = 0 ∧ f s ≤ P.τ) (tip : gapR p.R = gapC p.R)
+    (diameter : ∀ (s : ℝ), p.center s → Z s ≤ P.ρ + p.law.E fun i => (p.jump i).possible pad s)
+    (central :
+      ∀ᵐ (s : ℝ),
+        p.center s →
+          Nonempty (Inside P (f s) (fail s) (Z s)) ∧
+            Nonempty (Square P (p.row chart s) (gapR s)) ∧ Nonempty (Square P (p.col chart s) (gapC s)))
+    (external :
+      ∀ᵐ (s : ℝ),
+        ¬p.center s → Nonempty (Outside P (f s) (fail s) (if s < p.L then p.row chart s else p.col chart s))) :
+    Site P X
+structure RichCircles.Cuts.Kernel : Type
+number of parameters: 0
+fields:
+  RichCircles.Cuts.Kernel.r : ℝ → ℝ → ℝ
+  RichCircles.Cuts.Kernel.c : ℝ → ℝ → ℝ
+  RichCircles.Cuts.Kernel.mean : ℝ
+  RichCircles.Cuts.Kernel.width : ℝ
+  RichCircles.Cuts.Kernel.cost : ℝ
+  RichCircles.Cuts.Kernel.tail : ℝ
+  RichCircles.Cuts.Kernel.rn : ∀ (t x : ℝ), |self.r t x - min t x| ≤ self.cost
+  RichCircles.Cuts.Kernel.cn : ∀ (t x : ℝ), |self.c t x - min t x| ≤ self.cost
+  RichCircles.Cuts.Kernel.ru : ∀ (t x : ℝ), self.r t x ≤ t ∧ self.r t x ≤ x + self.mean
+  RichCircles.Cuts.Kernel.cu : ∀ (t x : ℝ), self.c t x ≤ t ∧ self.c t x ≤ x - self.mean
+  RichCircles.Cuts.Kernel.left : ∀ (t x : ℝ), t + self.width ≤ x → 2 * t - 2 * self.tail ≤ self.r t x + self.c t x
+  RichCircles.Cuts.Kernel.right : ∀ (t x : ℝ), x + self.width ≤ t → 2 * x - 2 * self.tail ≤ self.r t x + self.c t x
+constructor:
+  RichCircles.Cuts.Kernel.mk (r c : ℝ → ℝ → ℝ) (mean width cost tail : ℝ) (rn : ∀ (t x : ℝ), |r t x - min t x| ≤ cost)
+    (cn : ∀ (t x : ℝ), |c t x - min t x| ≤ cost) (ru : ∀ (t x : ℝ), r t x ≤ t ∧ r t x ≤ x + mean)
+    (cu : ∀ (t x : ℝ), c t x ≤ t ∧ c t x ≤ x - mean)
+    (left : ∀ (t x : ℝ), t + width ≤ x → 2 * t - 2 * tail ≤ r t x + c t x)
+    (right : ∀ (t x : ℝ), x + width ≤ t → 2 * x - 2 * tail ≤ r t x + c t x) : Kernel
+structure RichCircles.Cuts.Primitive (K : ℝ → ℝ → ℝ) : Type
+number of parameters: 1
+fields:
+  RichCircles.Cuts.Primitive.test : ℝ → ℝ → ℝ
+  RichCircles.Cuts.Primitive.int : ∀ (a : ℝ), MeasureTheory.Integrable (self.test a) MeasureTheory.volume
+  RichCircles.Cuts.Primitive.full : ∀ (a : ℝ), ∫ (s : ℝ), self.test a s = a
+  RichCircles.Cuts.Primitive.cut : ∀ (t a : ℝ), ∫ (s : ℝ), below t (self.test a) s = K t a - K t 0
+constructor:
+  RichCircles.Cuts.Primitive.mk {K : ℝ → ℝ → ℝ} (test : ℝ → ℝ → ℝ)
+    (int : ∀ (a : ℝ), MeasureTheory.Integrable (test a) MeasureTheory.volume)
+    (full : ∀ (a : ℝ), ∫ (s : ℝ), test a s = a) (cut : ∀ (t a : ℝ), ∫ (s : ℝ), below t (test a) s = K t a - K t 0) :
+    Primitive K
+structure RichCircles.Cuts.Mark (H f ι D Z : ℝ) : Type 1
+number of parameters: 5
+fields:
+  RichCircles.Cuts.Mark.Q : Type
+  RichCircles.Cuts.Mark.q : Mass self.Q
+  RichCircles.Cuts.Mark.rate : self.Q → ℝ
+  RichCircles.Cuts.Mark.yes : self.Q → Prop
+  RichCircles.Cuts.Mark.localMin : ∀ (i : self.Q), (if self.yes i then 1 - self.rate i else self.rate i) ≤ 1 / 2
+  RichCircles.Cuts.Mark.range : ∀ (i : self.Q), 0 ≤ self.rate i ∧ self.rate i ≤ 1
+  RichCircles.Cuts.Mark.rename : (self.q.E fun i => bit (self.yes i)) ≤ 1 / 2
+  RichCircles.Cuts.Mark.minority : f ≤ self.q.E self.rate
+  RichCircles.Cuts.Mark.opposite : (self.q.E fun i => 2 * self.rate i * (1 - self.rate i)) = D
+  RichCircles.Cuts.Mark.labels : Finset ℕ
+  RichCircles.Cuts.Mark.size : ℕ → ℝ
+  RichCircles.Cuts.Mark.matched : ℕ → ℝ
+  RichCircles.Cuts.Mark.mass : ∑ j ∈ self.labels, self.size j ≤ 2
+  RichCircles.Cuts.Mark.matching : (1 - self.q.E fun i => bit (self.yes i)) -
+        ((self.q.E fun i => if self.yes i then 1 - self.rate i else self.rate i) + ι) ≤
+      ∑ j ∈ self.labels, self.matched j
+  RichCircles.Cuts.Mark.small : ∀ j ∈ self.labels, H * self.size j < 1 → self.matched j ≤ self.size j / 16
+  RichCircles.Cuts.Mark.hit : ℕ → self.Q → ℝ
+  RichCircles.Cuts.Mark.support : ∀ j ∈ self.labels, ∀ (i : self.Q), ¬self.yes i → self.hit j i = 0
+  RichCircles.Cuts.Mark.cell : ∀ j ∈ self.labels, (self.q.E fun i => self.hit j i ^ 2) ≤ Z
+  RichCircles.Cuts.Mark.agreement : ∀ j ∈ self.labels,
+      min (self.size j) (self.q.E fun i => bit (self.yes i)) ≤
+        H * ((self.q.E fun i => if self.yes i then 1 - self.rate i else self.rate i) + ι + self.q.E (self.hit j))
+constructor:
+  RichCircles.Cuts.Mark.mk {H f ι D Z : ℝ} (Q : Type) (q : Mass Q) (rate : Q → ℝ) (yes : Q → Prop)
+    (localMin : ∀ (i : Q), (if yes i then 1 - rate i else rate i) ≤ 1 / 2) (range : ∀ (i : Q), 0 ≤ rate i ∧ rate i ≤ 1)
+    (rename : (q.E fun i => bit (yes i)) ≤ 1 / 2) (minority : f ≤ q.E rate)
+    (opposite : (q.E fun i => 2 * rate i * (1 - rate i)) = D) (labels : Finset ℕ) (size matched : ℕ → ℝ)
+    (mass : ∑ j ∈ labels, size j ≤ 2)
+    (matching :
+      (1 - q.E fun i => bit (yes i)) - ((q.E fun i => if yes i then 1 - rate i else rate i) + ι) ≤
+        ∑ j ∈ labels, matched j)
+    (small : ∀ j ∈ labels, H * size j < 1 → matched j ≤ size j / 16) (hit : ℕ → Q → ℝ)
+    (support : ∀ j ∈ labels, ∀ (i : Q), ¬yes i → hit j i = 0) (cell : ∀ j ∈ labels, (q.E fun i => hit j i ^ 2) ≤ Z)
+    (agreement :
+      ∀ j ∈ labels,
+        min (size j) (q.E fun i => bit (yes i)) ≤
+          H * ((q.E fun i => if yes i then 1 - rate i else rate i) + ι + q.E (hit j))) :
+    Mark H f ι D Z
+structure RichCircles.Cuts.Pairs (H δ f ι Z : ℝ) : Type 1
+number of parameters: 5
+fields:
+  RichCircles.Cuts.Pairs.D : ℝ
+  RichCircles.Cuts.Pairs.D₁ : ℝ
+  RichCircles.Cuts.Pairs.Z₁ : ℝ
+  RichCircles.Cuts.Pairs.r : ℝ
+  RichCircles.Cuts.Pairs.c : ℝ
+  RichCircles.Cuts.Pairs.a : ℝ
+  RichCircles.Cuts.Pairs.b : ℝ
+  RichCircles.Cuts.Pairs.edge : 1 - ι ≤ self.a + self.b
+  RichCircles.Cuts.Pairs.row : -4 * δ ≤ self.r - self.a
+  RichCircles.Cuts.Pairs.col : -4 * δ ≤ self.c - self.b
+  RichCircles.Cuts.Pairs.opposite : self.D ≤ Z + 1 - self.r - self.c + 2 * ι
+  RichCircles.Cuts.Pairs.firstD : self.D₁ ≤ 2 * self.D
+  RichCircles.Cuts.Pairs.firstZ : self.Z₁ ≤ 2 * Z
+  RichCircles.Cuts.Pairs.pos : 0 ≤ self.Z₁
+  RichCircles.Cuts.Pairs.marking : Mark H f ι self.D₁ self.Z₁
+constructor:
+  RichCircles.Cuts.Pairs.mk {H δ f ι Z : ℝ} (D D₁ Z₁ r c a b : ℝ) (edge : 1 - ι ≤ a + b) (row : -4 * δ ≤ r - a)
+    (col : -4 * δ ≤ c - b) (opposite : D ≤ Z + 1 - r - c + 2 * ι) (firstD : D₁ ≤ 2 * D) (firstZ : Z₁ ≤ 2 * Z)
+    (pos : 0 ≤ Z₁) (marking : Mark H f ι D₁ Z₁) : Pairs H δ f ι Z
+structure RichCircles.Cuts.Miss (H η τ ρ f ι d : ℝ) : Type
+number of parameters: 7
+fields:
+  RichCircles.Cuts.Miss.l : ℝ
+  RichCircles.Cuts.Miss.w : ℝ
+  RichCircles.Cuts.Miss.agree : self.l ≤ H * (f + ι)
+  RichCircles.Cuts.Miss.joint : self.w ≤ self.l
+  RichCircles.Cuts.Miss.small : self.l ≤ 2 * H * τ → self.w ≤ η * self.l
+  RichCircles.Cuts.Miss.linear : -2 * self.w - ρ * self.l ≤ d
+constructor:
+  RichCircles.Cuts.Miss.mk {H η τ ρ f ι d : ℝ} (l w : ℝ) (agree : l ≤ H * (f + ι)) (joint : w ≤ l)
+    (small : l ≤ 2 * H * τ → w ≤ η * l) (linear : -2 * w - ρ * l ≤ d) : Miss H η τ ρ f ι d
+structure RichCircles.Cuts.Square (P : Params) (d gap : ℝ) : Type
+number of parameters: 3
+fields:
+  RichCircles.Cuts.Square.allScore : ℝ
+  RichCircles.Cuts.Square.half : |self.allScore - 1 / 2 * gap| ≤ 4 * P.δ
+  RichCircles.Cuts.Square.repeatCost : self.allScore - d ≤ P.ρ
+constructor:
+  RichCircles.Cuts.Square.mk {P : Params} {d gap : ℝ} (allScore : ℝ) (half : |allScore - 1 / 2 * gap| ≤ 4 * P.δ)
+    (repeatCost : allScore - d ≤ P.ρ) : Square P d gap
+structure RichCircles.Cuts.Window.{u_1} {P : Params} {X : Type u_1} (v : Site P X) (b : ℝ) : Type
+number of parameters: 4
+fields:
+  RichCircles.Cuts.Window.ord : Mass ℝ
+  RichCircles.Cuts.Window.unit : self.ord.total = 1
+  RichCircles.Cuts.Window.distribution : ∀ (s : ℝ),
+      v.f s = min (self.ord.E fun a => bit (s < a)) (self.ord.E fun a => bit (a ≤ s))
+  RichCircles.Cuts.Window.pos : 0 ≤ b
+  RichCircles.Cuts.Window.diameter : v.pad ≤ b
+  RichCircles.Cuts.Window.cap : v.p.cap ≤ b
+  RichCircles.Cuts.Window.shift : v.p.k.tail ≤ P.τ * b
+  RichCircles.Cuts.Window.extend : P.τ * v.p.k.width ≤ b
+  RichCircles.Cuts.Window.core : ∀ᵐ (s : ℝ), s ∈ Set.Icc (v.p.L + v.p.k.width) (v.p.R - v.p.k.width) → P.τ ≤ v.f s
+  RichCircles.Cuts.Window.lowerMass : (self.ord.E fun a => bit (a < v.p.L + v.p.k.width)) ≤ P.τ
+  RichCircles.Cuts.Window.upperMass : (self.ord.E fun a => bit (v.p.R < a + v.p.k.width)) ≤ P.τ
+  RichCircles.Cuts.Window.first : (v.p.law.E fun i => bit (atypical v (v.p.jump i).a)) ≤
+      self.ord.E fun x => bit (atypical v x)
+  RichCircles.Cuts.Window.second : (v.p.law.E fun i => bit (atypical v (v.p.jump i).b)) ≤
+      self.ord.E fun x => bit (atypical v x)
+  RichCircles.Cuts.Window.err : ℝ → ℝ → ℝ
+  RichCircles.Cuts.Window.expected : ∀ᵐ (s : ℝ), v.fail s = self.ord.E fun x => self.err x s
+  RichCircles.Cuts.Window.nonneg : ∀ (x s : ℝ), 0 ≤ self.err x s
+  RichCircles.Cuts.Window.int : ∀ (x : ℝ), MeasureTheory.Integrable (self.err x) MeasureTheory.volume
+  RichCircles.Cuts.Window.full : ∀ (x : ℝ), ∫ (s : ℝ), self.err x s ≤ b
+  RichCircles.Cuts.Window.tail : ∀ (x : ℝ),
+      ¬atypical v x → ∫ (s : ℝ), (Set.Icc v.p.L v.p.R)ᶜ.indicator (self.err x) s ≤ P.τ * b
+constructor:
+  RichCircles.Cuts.Window.mk.{u_1} {P : Params} {X : Type u_1} {v : Site P X} {b : ℝ} (ord : Mass ℝ)
+    (unit : ord.total = 1)
+    (distribution : ∀ (s : ℝ), v.f s = min (ord.E fun a => bit (s < a)) (ord.E fun a => bit (a ≤ s))) (pos : 0 ≤ b)
+    (diameter : v.pad ≤ b) (cap : v.p.cap ≤ b) (shift : v.p.k.tail ≤ P.τ * b) (extend : P.τ * v.p.k.width ≤ b)
+    (core : ∀ᵐ (s : ℝ), s ∈ Set.Icc (v.p.L + v.p.k.width) (v.p.R - v.p.k.width) → P.τ ≤ v.f s)
+    (lowerMass : (ord.E fun a => bit (a < v.p.L + v.p.k.width)) ≤ P.τ)
+    (upperMass : (ord.E fun a => bit (v.p.R < a + v.p.k.width)) ≤ P.τ)
+    (first : (v.p.law.E fun i => bit (atypical v (v.p.jump i).a)) ≤ ord.E fun x => bit (atypical v x))
+    (second : (v.p.law.E fun i => bit (atypical v (v.p.jump i).b)) ≤ ord.E fun x => bit (atypical v x))
+    (err : ℝ → ℝ → ℝ) (expected : ∀ᵐ (s : ℝ), v.fail s = ord.E fun x => err x s) (nonneg : ∀ (x s : ℝ), 0 ≤ err x s)
+    (int : ∀ (x : ℝ), MeasureTheory.Integrable (err x) MeasureTheory.volume) (full : ∀ (x : ℝ), ∫ (s : ℝ), err x s ≤ b)
+    (tail : ∀ (x : ℝ), ¬atypical v x → ∫ (s : ℝ), (Set.Icc v.p.L v.p.R)ᶜ.indicator (err x) s ≤ P.τ * b) : Window v b
+structure RichCircles.Cuts.Budget.{u_1, u_2} {V : Type u_1} {X : Type u_2} (a : System V X) (C : ℝ) : Type u_1
+number of parameters: 4
+fields:
+  RichCircles.Cuts.Budget.b : V → ℝ
+  RichCircles.Cuts.Budget.window : (v : V) → Window (a.atV v) (self.b v)
+  RichCircles.Cuts.Budget.total : a.weight.E self.b ≤ C
+  RichCircles.Cuts.Budget.H : a.par.H = C
+  RichCircles.Cuts.Budget.widthRule : a.par.δ + a.par.ρ ≤ a.par.τ ^ 2
+  RichCircles.Cuts.Budget.small : a.par.τ ≤ 1
+constructor:
+  RichCircles.Cuts.Budget.mk.{u_1, u_2} {V : Type u_1} {X : Type u_2} {a : System V X} {C : ℝ} (b : V → ℝ)
+    (window : (v : V) → Window (a.atV v) (b v)) (total : a.weight.E b ≤ C) (H : a.par.H = C)
+    (widthRule : a.par.δ + a.par.ρ ≤ a.par.τ ^ 2) (small : a.par.τ ≤ 1) : Budget a C
+structure RichCircles.Cuts.Cloud : Type 1
+number of parameters: 0
+fields:
+  RichCircles.Cuts.Cloud.Q : Type
+  RichCircles.Cuts.Cloud.X : Type
+  RichCircles.Cuts.Cloud.ν : Mass self.Q
+  RichCircles.Cuts.Cloud.points : self.Q → Mass self.X
+  RichCircles.Cuts.Cloud.unit : self.ν.total = 1
+  RichCircles.Cuts.Cloud.norm : ∀ (q : self.Q), (self.points q).total = 1
+  RichCircles.Cuts.Cloud.a : self.Q → ℝ
+  RichCircles.Cuts.Cloud.b : self.Q → ℝ
+  RichCircles.Cuts.Cloud.z : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.w : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.r : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.s : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.pa : ∀ (q : self.Q), 0 ≤ self.a q
+  RichCircles.Cuts.Cloud.pr : ∀ (q : self.Q) (x : self.X), 0 ≤ self.r q x
+  RichCircles.Cuts.Cloud.ps : ∀ (q : self.Q) (x : self.X), 0 ≤ self.s q x
+  RichCircles.Cuts.Cloud.prod : ∀ (q : self.Q), self.a q * self.b q = 1
+  RichCircles.Cuts.Cloud.chord : ∀ (q : self.Q) (x : self.X), self.r q x * self.s q x = 1
+  RichCircles.Cuts.Cloud.triZ : ∀ (q : self.Q) (x : self.X), self.z q x ≤ self.r q x + self.a q
+  RichCircles.Cuts.Cloud.triW : ∀ (q : self.Q) (x : self.X), self.b q ≤ self.w q x + self.s q x
+  RichCircles.Cuts.Cloud.row : self.Q → ℕ
+  RichCircles.Cuts.Cloud.col : self.Q → ℕ
+  RichCircles.Cuts.Cloud.rowP : self.Q → self.X → ℕ
+  RichCircles.Cuts.Cloud.colP : self.Q → self.X → ℕ
+  RichCircles.Cuts.Cloud.A : Finset ℕ
+  RichCircles.Cuts.Cloud.B : Finset ℕ
+  RichCircles.Cuts.Cloud.disk : Finset ℕ
+  RichCircles.Cuts.Cloud.zNear : ∀ (q : self.Q) (x : self.X), self.rowP q x ∈ self.A → 1 / 2 ≤ self.z q x
+  RichCircles.Cuts.Cloud.wNear : ∀ (q : self.Q) (x : self.X), self.colP q x ∈ self.B → self.w q x ≤ 2
+  RichCircles.Cuts.Cloud.close : ∀ (q : self.Q) (x : self.X), self.rowP q x = self.row q → self.r q x ≤ 1 / 100
+  RichCircles.Cuts.Cloud.cover : ∀ (q : self.Q), self.b q ≤ 6 → self.col q ∈ self.disk
+  RichCircles.Cuts.Cloud.diskBound : ∀ (q : self.Q) (x : self.X), self.colP q x ∈ self.disk → self.w q x ≤ 7
+  RichCircles.Cuts.Cloud.centreBound : ∀ (q : self.Q), self.col q ∈ self.disk → self.b q ≤ 7
+  RichCircles.Cuts.Cloud.otherTri : ∀ (q : self.Q) (x : self.X), self.s q x ≤ self.w q x + self.b q
+constructor:
+  RichCircles.Cuts.Cloud.mk (Q X : Type) (ν : Mass Q) (points : Q → Mass X) (unit : ν.total = 1)
+    (norm : ∀ (q : Q), (points q).total = 1) (a b : Q → ℝ) (z w r s : Q → X → ℝ) (pa : ∀ (q : Q), 0 ≤ a q)
+    (pr : ∀ (q : Q) (x : X), 0 ≤ r q x) (ps : ∀ (q : Q) (x : X), 0 ≤ s q x) (prod : ∀ (q : Q), a q * b q = 1)
+    (chord : ∀ (q : Q) (x : X), r q x * s q x = 1) (triZ : ∀ (q : Q) (x : X), z q x ≤ r q x + a q)
+    (triW : ∀ (q : Q) (x : X), b q ≤ w q x + s q x) (row col : Q → ℕ) (rowP colP : Q → X → ℕ) (A B disk : Finset ℕ)
+    (zNear : ∀ (q : Q) (x : X), rowP q x ∈ A → 1 / 2 ≤ z q x) (wNear : ∀ (q : Q) (x : X), colP q x ∈ B → w q x ≤ 2)
+    (close : ∀ (q : Q) (x : X), rowP q x = row q → r q x ≤ 1 / 100) (cover : ∀ (q : Q), b q ≤ 6 → col q ∈ disk)
+    (diskBound : ∀ (q : Q) (x : X), colP q x ∈ disk → w q x ≤ 7) (centreBound : ∀ (q : Q), col q ∈ disk → b q ≤ 7)
+    (otherTri : ∀ (q : Q) (x : X), s q x ≤ w q x + b q) : Cloud
+structure RichCircles.Cuts.Sample (K : ℝ) : Type 1
+number of parameters: 1
+parents:
+  RichCircles.Cuts.Sample.toCloud : Cloud
+fields:
+  RichCircles.Cuts.Cloud.Q : Type
+  RichCircles.Cuts.Cloud.X : Type
+  RichCircles.Cuts.Cloud.ν : Mass self.Q
+  RichCircles.Cuts.Cloud.points : self.Q → Mass self.X
+  RichCircles.Cuts.Cloud.unit : self.ν.total = 1
+  RichCircles.Cuts.Cloud.norm : ∀ (q : self.Q), (self.points q).total = 1
+  RichCircles.Cuts.Cloud.a : self.Q → ℝ
+  RichCircles.Cuts.Cloud.b : self.Q → ℝ
+  RichCircles.Cuts.Cloud.z : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.w : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.r : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.s : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.pa : ∀ (q : self.Q), 0 ≤ self.a q
+  RichCircles.Cuts.Cloud.pr : ∀ (q : self.Q) (x : self.X), 0 ≤ self.r q x
+  RichCircles.Cuts.Cloud.ps : ∀ (q : self.Q) (x : self.X), 0 ≤ self.s q x
+  RichCircles.Cuts.Cloud.prod : ∀ (q : self.Q), self.a q * self.b q = 1
+  RichCircles.Cuts.Cloud.chord : ∀ (q : self.Q) (x : self.X), self.r q x * self.s q x = 1
+  RichCircles.Cuts.Cloud.triZ : ∀ (q : self.Q) (x : self.X), self.z q x ≤ self.r q x + self.a q
+  RichCircles.Cuts.Cloud.triW : ∀ (q : self.Q) (x : self.X), self.b q ≤ self.w q x + self.s q x
+  RichCircles.Cuts.Cloud.row : self.Q → ℕ
+  RichCircles.Cuts.Cloud.col : self.Q → ℕ
+  RichCircles.Cuts.Cloud.rowP : self.Q → self.X → ℕ
+  RichCircles.Cuts.Cloud.colP : self.Q → self.X → ℕ
+  RichCircles.Cuts.Cloud.A : Finset ℕ
+  RichCircles.Cuts.Cloud.B : Finset ℕ
+  RichCircles.Cuts.Cloud.disk : Finset ℕ
+  RichCircles.Cuts.Cloud.zNear : ∀ (q : self.Q) (x : self.X), self.rowP q x ∈ self.A → 1 / 2 ≤ self.z q x
+  RichCircles.Cuts.Cloud.wNear : ∀ (q : self.Q) (x : self.X), self.colP q x ∈ self.B → self.w q x ≤ 2
+  RichCircles.Cuts.Cloud.close : ∀ (q : self.Q) (x : self.X), self.rowP q x = self.row q → self.r q x ≤ 1 / 100
+  RichCircles.Cuts.Cloud.cover : ∀ (q : self.Q), self.b q ≤ 6 → self.col q ∈ self.disk
+  RichCircles.Cuts.Cloud.diskBound : ∀ (q : self.Q) (x : self.X), self.colP q x ∈ self.disk → self.w q x ≤ 7
+  RichCircles.Cuts.Cloud.centreBound : ∀ (q : self.Q), self.col q ∈ self.disk → self.b q ≤ 7
+  RichCircles.Cuts.Cloud.otherTri : ∀ (q : self.Q) (x : self.X), self.s q x ≤ self.w q x + self.b q
+  RichCircles.Cuts.Sample.k1 : 1 ≤ K
+  RichCircles.Cuts.Sample.ka : ↑self.A.card ≤ K
+  RichCircles.Cuts.Sample.kb : ↑self.B.card ≤ K
+  RichCircles.Cuts.Sample.kd : ↑self.disk.card ≤ K
+  RichCircles.Cuts.Sample.e : self.Q → ℝ
+  RichCircles.Cuts.Sample.en : ∀ (q : self.Q), 0 ≤ self.e q
+  RichCircles.Cuts.Sample.tr : ∀ (q : self.Q) (j : ℕ),
+      cell self.ν self.row j - cell (self.points q) (self.rowP q) j ≤ self.e q
+  RichCircles.Cuts.Sample.tc : ∀ (q : self.Q) (j : ℕ),
+      cell self.ν self.col j - cell (self.points q) (self.colP q) j ≤ self.e q
+constructor:
+  RichCircles.Cuts.Sample.mk {K : ℝ} (toCloud : Cloud) (k1 : 1 ≤ K) (ka : ↑toCloud.A.card ≤ K)
+    (kb : ↑toCloud.B.card ≤ K) (kd : ↑toCloud.disk.card ≤ K) (e : toCloud.Q → ℝ) (en : ∀ (q : toCloud.Q), 0 ≤ e q)
+    (tr : ∀ (q : toCloud.Q) (j : ℕ), cell toCloud.ν toCloud.row j - cell (toCloud.points q) (toCloud.rowP q) j ≤ e q)
+    (tc : ∀ (q : toCloud.Q) (j : ℕ), cell toCloud.ν toCloud.col j - cell (toCloud.points q) (toCloud.colP q) j ≤ e q) :
+    Sample K
+field notation resolution order:
+  RichCircles.Cuts.Sample, RichCircles.Cuts.Cloud
+structure RichCircles.Cuts.Band (K M : ℝ) : Type 1
+number of parameters: 2
+parents:
+  RichCircles.Cuts.Band.toSample : Sample K
+fields:
+  RichCircles.Cuts.Cloud.Q : Type
+  RichCircles.Cuts.Cloud.X : Type
+  RichCircles.Cuts.Cloud.ν : Mass self.Q
+  RichCircles.Cuts.Cloud.points : self.Q → Mass self.X
+  RichCircles.Cuts.Cloud.unit : self.ν.total = 1
+  RichCircles.Cuts.Cloud.norm : ∀ (q : self.Q), (self.points q).total = 1
+  RichCircles.Cuts.Cloud.a : self.Q → ℝ
+  RichCircles.Cuts.Cloud.b : self.Q → ℝ
+  RichCircles.Cuts.Cloud.z : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.w : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.r : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.s : self.Q → self.X → ℝ
+  RichCircles.Cuts.Cloud.pa : ∀ (q : self.Q), 0 ≤ self.a q
+  RichCircles.Cuts.Cloud.pr : ∀ (q : self.Q) (x : self.X), 0 ≤ self.r q x
+  RichCircles.Cuts.Cloud.ps : ∀ (q : self.Q) (x : self.X), 0 ≤ self.s q x
+  RichCircles.Cuts.Cloud.prod : ∀ (q : self.Q), self.a q * self.b q = 1
+  RichCircles.Cuts.Cloud.chord : ∀ (q : self.Q) (x : self.X), self.r q x * self.s q x = 1
+  RichCircles.Cuts.Cloud.triZ : ∀ (q : self.Q) (x : self.X), self.z q x ≤ self.r q x + self.a q
+  RichCircles.Cuts.Cloud.triW : ∀ (q : self.Q) (x : self.X), self.b q ≤ self.w q x + self.s q x
+  RichCircles.Cuts.Cloud.row : self.Q → ℕ
+  RichCircles.Cuts.Cloud.col : self.Q → ℕ
+  RichCircles.Cuts.Cloud.rowP : self.Q → self.X → ℕ
+  RichCircles.Cuts.Cloud.colP : self.Q → self.X → ℕ
+  RichCircles.Cuts.Cloud.A : Finset ℕ
+  RichCircles.Cuts.Cloud.B : Finset ℕ
+  RichCircles.Cuts.Cloud.disk : Finset ℕ
+  RichCircles.Cuts.Cloud.zNear : ∀ (q : self.Q) (x : self.X), self.rowP q x ∈ self.A → 1 / 2 ≤ self.z q x
+  RichCircles.Cuts.Cloud.wNear : ∀ (q : self.Q) (x : self.X), self.colP q x ∈ self.B → self.w q x ≤ 2
+  RichCircles.Cuts.Cloud.close : ∀ (q : self.Q) (x : self.X), self.rowP q x = self.row q → self.r q x ≤ 1 / 100
+  RichCircles.Cuts.Cloud.cover : ∀ (q : self.Q), self.b q ≤ 6 → self.col q ∈ self.disk
+  RichCircles.Cuts.Cloud.diskBound : ∀ (q : self.Q) (x : self.X), self.colP q x ∈ self.disk → self.w q x ≤ 7
+  RichCircles.Cuts.Cloud.centreBound : ∀ (q : self.Q), self.col q ∈ self.disk → self.b q ≤ 7
+  RichCircles.Cuts.Cloud.otherTri : ∀ (q : self.Q) (x : self.X), self.s q x ≤ self.w q x + self.b q
+  RichCircles.Cuts.Sample.k1 : 1 ≤ K
+  RichCircles.Cuts.Sample.ka : ↑self.A.card ≤ K
+  RichCircles.Cuts.Sample.kb : ↑self.B.card ≤ K
+  RichCircles.Cuts.Sample.kd : ↑self.disk.card ≤ K
+  RichCircles.Cuts.Sample.e : self.Q → ℝ
+  RichCircles.Cuts.Sample.en : ∀ (q : self.Q), 0 ≤ self.e q
+  RichCircles.Cuts.Sample.tr : ∀ (q : self.Q) (j : ℕ),
+      cell self.ν self.row j - cell (self.points q) (self.rowP q) j ≤ self.e q
+  RichCircles.Cuts.Sample.tc : ∀ (q : self.Q) (j : ℕ),
+      cell self.ν self.col j - cell (self.points q) (self.colP q) j ≤ self.e q
+  RichCircles.Cuts.Band.deviation : self.Q → ℝ
+  RichCircles.Cuts.Band.pos : ∀ (q : self.Q), 0 ≤ self.deviation q
+  RichCircles.Cuts.Band.annulusZ : ∀ (q : self.Q), self.deviation q ≤ 8 * M → self.row q ∈ self.A
+  RichCircles.Cuts.Band.annulusW : ∀ (q : self.Q), self.deviation q ≤ 8 * M → self.col q ∈ self.B
+constructor:
+  RichCircles.Cuts.Band.mk {K M : ℝ} (toSample : Sample K) (deviation : toSample.Q → ℝ)
+    (pos : ∀ (q : toSample.Q), 0 ≤ deviation q)
+    (annulusZ : ∀ (q : toSample.Q), deviation q ≤ 8 * M → toSample.row q ∈ toSample.A)
+    (annulusW : ∀ (q : toSample.Q), deviation q ≤ 8 * M → toSample.col q ∈ toSample.B) : Band K M
+field notation resolution order:
+  RichCircles.Cuts.Band, RichCircles.Cuts.Sample, RichCircles.Cuts.Cloud
+structure RichCircles.Cuts.Bands.{u_1, u_2} {V : Type u_1} {X : Type u_2} (a : System V X) (K M : ℝ) : Type 1
+number of parameters: 5
+fields:
+  RichCircles.Cuts.Bands.I : Type
+  RichCircles.Cuts.Bands.mass : Mass self.I
+  RichCircles.Cuts.Bands.unit : self.mass.total = 1
+  RichCircles.Cuts.Bands.data : self.I → Band K M
+  RichCircles.Cuts.Bands.first : (self.mass.E fun i => (self.data i).mean) ≤ a.S
+  RichCircles.Cuts.Bands.second : (self.mass.E fun i => (self.data i).cost) ≤ 2 * a.energy
+constructor:
+  RichCircles.Cuts.Bands.mk.{u_1, u_2} {V : Type u_1} {X : Type u_2} {a : System V X} {K M : ℝ} (I : Type)
+    (mass : Mass I) (unit : mass.total = 1) (data : I → Band K M) (first : (mass.E fun i => (data i).mean) ≤ a.S)
+    (second : (mass.E fun i => (data i).cost) ≤ 2 * a.energy) : Bands a K M
+structure RichCircles.Cuts.Series : Type 1
+number of parameters: 0
+fields:
+  RichCircles.Cuts.Series.V : ℕ → Type
+  RichCircles.Cuts.Series.X : ℕ → Type
+  RichCircles.Cuts.Series.a : (n : ℕ) → System (self.V n) (self.X n)
+  RichCircles.Cuts.Series.C : ℝ
+  RichCircles.Cuts.Series.budget : (n : ℕ) → Budget (self.a n) self.C
+  RichCircles.Cuts.Series.tau : Filter.Tendsto (fun n => (self.a n).par.τ) Filter.atTop (nhds 0)
+  RichCircles.Cuts.Series.smallSets : Filter.Tendsto (fun n => (self.a n).par.η) Filter.atTop (nhds 0)
+  RichCircles.Cuts.Series.bands : ∀ (M : ℝ), 0 < M → ∃ K, ∀ᶠ (n : ℕ) in Filter.atTop, Nonempty (Bands (self.a n) K M)
+constructor:
+  RichCircles.Cuts.Series.mk (V X : ℕ → Type) (a : (n : ℕ) → System (V n) (X n)) (C : ℝ)
+    (budget : (n : ℕ) → Budget (a n) C) (tau : Filter.Tendsto (fun n => (a n).par.τ) Filter.atTop (nhds 0))
+    (smallSets : Filter.Tendsto (fun n => (a n).par.η) Filter.atTop (nhds 0))
+    (bands : ∀ (M : ℝ), 0 < M → ∃ K, ∀ᶠ (n : ℕ) in Filter.atTop, Nonempty (Bands (a n) K M)) : Series
+RichCircles.Cuts.Series.assertionA (s : Series) :
+  Filter.Tendsto s.S Filter.atTop Filter.atTop ∧ Filter.Tendsto (fun n => s.F n / s.S n) Filter.atTop (nhds 0)
+'RichCircles.Cuts.Modulus.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.pathFormula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.shifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.smoothKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.smoothCharts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.mismatchFull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.mismatchTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Charts.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Place.switched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Place.doubleBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Mark.detect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Miss.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Pairs.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.firstWeighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.secondWeighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.groupMarginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.squareData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Site.master' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Site.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Sample.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Bands.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Window.endCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Window.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Budget.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Budget.extreme' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Series.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Series.assertionA' depends on axioms: [propext, Classical.choice, Quot.sound]
+RichCircles.Cuts.Star.marking (s : RichCircles.Cuts.Star) {H f : ℝ} (hH : 1 ≤ H)
+  (hpred : ∀ (i : s.Q), s.error i ≤ 1 / 2) (hy : s.yes ≤ 1 / 2) (hf : f ≤ s.q.E s.rate)
+  (small : ∀ j ∈ s.labels, H * s.size j < 1 → s.matched j ≤ s.size j / 16)
+  (agree : ∀ j ∈ s.labels, min (s.size j) (2 - s.size j) ≤ H * s.miss j) : Mark H f s.ι s.D s.Z
+RichCircles.Cuts.makeMiss.{u_1} {U : Type u_1} (p : Mass U) (t : U → Triple) (j : ℕ) (rep : U → Prop)
+  {H η τ ρ f ι l w : ℝ} (agree : l ≤ H * (f + ι)) (joint : w ≤ l) (small : l ≤ 2 * H * τ → w ≤ η * l)
+  (linear : (p.E fun u => (t u).linear j) = 0) (twice : (p.E fun u => (t u).twice j) = 2 * w)
+  (repeated : (p.E fun u => bit (rep u) * (t u).miss j) ≤ ρ * l) : Miss H η τ ρ f ι (p.E fun u => (t u).deleted (rep u))
+RichCircles.Cuts.makePairs.{u_1} {U : Type u_1} (p : Mass U) (u : U → PairPath) (unit : p.total = 1) {H δ f ι D₁ Z₁ : ℝ}
+  (h1 : (p.E fun i => (u i).first) = ι) (h2 : (p.E fun i => (u i).second) = ι)
+  (d1 : D₁ ≤ 2 * p.E fun i => (u i).opposite) (z1 : Z₁ ≤ 2 * p.E fun i => (u i).both) (z0 : 0 ≤ Z₁)
+  (row : -4 * δ ≤ p.E fun i => (u i).r.score) (col : -4 * δ ≤ p.E fun i => (u i).c.score) (m : Mark H f ι D₁ Z₁) :
+  Pairs H δ f ι (p.E fun i => (u i).both)
+RichCircles.Walk.Graph.squareData.{u_1, u_2, u_3} {P : Type u_1} {Q : Type u_2} {L : Type u_3} [Fintype P] [Fintype Q]
+  [Nonempty P] (G : Graph P Q) (π : Partition Q) (f : P → L) (b : Q → L) [Fintype L] (p : Params) (good : G.Good p.δ π)
+  (rep : 1 / G.dQ + ↑π.size / G.dP ≤ p.ρ) : Square p (G.distinctScore π f b) (G.squareGap π f b)
+RichCircles.Cuts.smoothCharts.{u_1} {Y : Type u_1} [MeasurableSpace Y] {μ : MeasureTheory.Measure Y}
+  [MeasureTheory.IsProbabilityMeasure μ] {Z : Y → ℝ} (hi : MeasureTheory.Integrable Z μ) (hm : Measurable Z) (h : ℝ) :
+  Charts (smoothKernel hi h)
+RichCircles.Cuts.pathFormula.{u_1, u_2} {F : Type u_1} {V : Type u_2} [Field F] (w : Mass V) (v : V → Modulus F)
+  {p q : F} (hp : p ≠ 0) (hq : q ≠ 0) (hne : p ≠ q) (pa : (w.E fun i => Real.log ((v i).ab p)) = 0)
+  (pb : (w.E fun i => Real.log ((v i).ab q)) = 0) (pu : (w.E fun i => Real.log ((v i).ab (p - q))) = 0) :
+  (w.E fun i => ((v i).jump hp hq hne).base) = 0
+RichCircles.Cuts.Cloud.sampleCost (c : Cloud) (z w : Finset ℕ) (hz : ∀ (q : c.Q), ∀ j ∉ z, c.dr q j = 0)
+  (hw : ∀ (q : c.Q), ∀ j ∉ w, c.dc q j = 0) {K : ℝ} (hk : 1 ≤ K) (ha : ↑c.A.card ≤ K) (hb : ↑c.B.card ≤ K)
+  (hd : ↑c.disk.card ≤ K) : (c.sample z w hz hw hk ha hb hd).cost = c.ν.E (c.gap z w)
+RichCircles.Cuts.modulusLimit {C γ H : ℝ} {d τ : ℕ → ℝ} (hg : 0 < γ) (hd : Filter.Tendsto d Filter.atTop (nhds 0))
+  (ht : Filter.Tendsto τ Filter.atTop (nhds 0)) :
+  Filter.Tendsto (fun n => modulus C γ (d n) (2 * H * τ n)) Filter.atTop (nhds 0)
+RichCircles.Cuts.Series.uniformLittleO (s : Series) (ε : ℝ) (he : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (t : s.V n → ℝ),
+      (∀ (v : s.V n), ((s.a n).atV v).p.center (t v)) →
+        ((1 / 2 * (s.a n).weight.E fun v => ((s.a n).atV v).gap (t v)) +
+            (s.a n).weight.E fun v => ((s.a n).atV v).p.gain (t v)) ≤
+          ε * s.S n
+RichCircles.Cuts.Budget.realCuts.{u_1, u_2} {X : Type u_1} {V : Type u_2} {a : System V X} {C : ℝ} (w : Budget a C)
+  (hw : ∀ (v : V), 0 ≤ (a.atV v).p.k.width) (t : V → ℝ) :
+  ((1 / 2 * a.weight.E fun v => (a.atV v).gap (t v)) + a.weight.E fun v => (a.atV v).p.gain (t v)) ≤
+    C + Budget.error C a.par.τ a.par.η * (a.S + 1) + 4 * a.par.τ * a.weight.E fun v => |t v - (a.atV v).p.project (t v)|
+'RichCircles.Cuts.Star.cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Star.marking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.makeMiss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.makePairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Cloud.sampleCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.modulusLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Series.uniformLittleO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Budget.realCuts' depends on axioms: [propext, Classical.choice, Quot.sound]

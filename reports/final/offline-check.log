@@ -1,0 +1,60 @@
+SHA256 OK lean/UD-Lean-v2 274 files
+SHA256 OK proof36 8 files
+SHA256 OK archive/proof52 6 files
+SHA256 OK archive/UD-Lean-v1 274 files
+Lean source files: 256 | unique replay modules: 244
+Files outside replay list: ActualCheck.lean, Audit.lean, BatchReplay.lean, EndCheck.lean, FirstCheck.lean, GridCheck.lean, PlaceCheck.lean, PlainCheck.lean, QuantCheck.lean, SquareCheck.lean, TestInit.lean, WalkCheck.lean
+Original source ZIP SHA-256: d81db8733bfd68789effa55f7df01d6cc32437ba8352aeb92b0f803d4aa19def
+Changed upstream .lean files: 23
+Additional diagnostic file outside replay: TestInit.lean
+Full unified diff agrees with change.patch.
+26c37a259d0f6a6b5ab74f4a3d31adf8b003867d3b30143a29c24e2c90418486 modules.txt
+8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205 lean-toolchain
+91ae6d230ab931d6c35d76a008c487c6b9ec7354363af5772b63d8ccea47d8ed lakefile.toml
+bad17aca18c9afcaa79437a261e2447b501ad7402edde50d26dcc62b25e27d95 lake-manifest.json
+2b3fc471ac16fbe62201cbe04c9ef7c658bc929d64ab16807cc49fb4e1d27e2e cache-modules.txt
+a2876bd1958b7c922ebd709b5f5e99a3f08a152b1a2cf2d67402e179a538eca0 check.sh
+Joined Markdown exactly matches UD-36.md.
+All three exact arithmetic scripts match their archived working sources.
+Source checks passed.
+Static project import index. No kernel or compiler invoked.
+Explicit Lake roots: 187 | local replay-list closure: 244
+Direct local import edges: 324
+Distinct direct external modules for replay-list files: 39
+QuantCheck transitively imports 242 of 244 local modules.
+Outside its imports but on the replay list: RichCircles, SquareExact
+PlainCheck transitively imports 140 of 244 local modules.
+This index tracks source import statements, not dependencies of individual theorem proofs.
+Index SHA-256: 98843b10cd6bc8e498b5ce60456964fff349d65abf22b318971d37525c7db092
+Exponent arithmetic OK; Lean saving / baseline saving = 125000000000
+QuantCheck saved axiom reports OK: 57
+PlainCheck saved axiom reports OK: 1
+Recorded supplemental checks OK: 520 axiom reports across eight reader files, plus TestInit.
+Recorded Lean outputs match the earlier v2 run. No Lean process was started by this program.
+Manuscript source assembly OK: 13 sections; 158 display equations in UD-36.
+Running check36.py
+Running cert4.py
+Running cert4ind.py
+§2 选图  11 项通过
+§3 网格与窗口  21 项通过
+§4–6 路径和编码  7 项通过
+§4–6 甲  20 项通过
+§4–6 乙  20 项通过
+§7 无穷处  4 项通过
+§8 有序三元组  6 项通过
+§9 分布  11 项通过
+§10 势差和截断  7 项通过
+§11–13 代数和分割  7 项通过
+合计 114 项通过。仅核对上述算术。
+Exact Dirichlet sum 323051315641/11812500000 <= 27.4
+20 delta = 0   degrees, leaves, depth (32, 10, 9, 6)
+20 delta = 5   degrees, leaves, depth (32, 10, 8, 5)
+20 delta = 11   degrees, leaves, depth (32, 10, 11, 6)
+20 delta = 20   degrees, leaves, depth (32, 10, 7, 4)
+Upper bound, sign -1  degrees, leaves, depth (8, 4, 1, 0)
+Upper bound, sign 1  degrees, leaves, depth (8, 4, 5, 4)
+All certificates passed.
+Integral via -phi Lap(phi) 323051315641/11812500000
+All transformed coefficients strictly positive [23232, 23232, 23232, 23232, 23232, 23232]
+All offline source, report, and arithmetic checks passed.
+To rerun Lean, use bash check.sh in lean/UD-Lean-v2.

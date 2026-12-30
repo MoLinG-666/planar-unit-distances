@@ -1,0 +1,101 @@
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+rich_unit_circles (P : Finset ℂ) (k : ℕ) (hk : 2 ≤ k) (hr : ↑k ≤ ↑P.card ^ (1 / (6 * (10 ^ 45) ^ 3))) :
+  {q | k ≤ {p ∈ P | dist p q = 1}.card}.Finite ∧
+    ↑{q | k ≤ {p ∈ P | dist p q = 1}.card}.ncard ≤ 4 * (10 ^ 45) ^ 310 * ↑P.card ^ 2 / ↑k ^ (151 / 50)
+unit_distances :
+  ∃ A,
+    0 < A ∧
+      ∀ (P : Finset ℂ),
+        ↑(Finset.filter (Sym2.lift ⟨fun x y => dist x y = 1, ⋯⟩) P.sym2).card ≤
+          A * ↑P.card ^ (4 / 3 - 1 / (2.7 * 10 ^ 138))
+RichCircles.Quant.paper_threshold {n B δ : ℝ} (hn : 1 ≤ n) (hB : 3 < B) (hb : B ≤ 6) (hd : 0 < δ) (hs : δ < 1 / B)
+  (h : 2 ≤ n ^ (δ / 3)) : Choice n B δ δ (richness n δ) (degree n B (richness n δ))
+RichCircles.Quant.explicit_choice {n : ℝ} (hn : 1 ≤ n) (h : 2 ≤ n ^ (rangeStar / 3)) :
+  Choice n expo rangeStar rangeStar (richness n rangeStar) (degree n expo (richness n rangeStar))
+improved_exponent :
+  saving expo rangeStar = rangeStar / 450 ∧
+    rangeStar / 450 = 1 / (2.7 * 10 ^ 138) ∧
+      rangeStar / 450 = 4 / 3 * (rangeStar / 600) ∧ rangeStar / 600 < rangeStar / 450
+RichCircles.Quant.unit_of_appendix (h : FiniteBound expo rangeStar coeffStar) : UnitBound (1 / (2.7 * 10 ^ 138))
+def RichCircles.Quant.IntegratedEstimates : Prop :=
+∀ (X : Cuts.Arithmetic.Pick.Input) (j : Cuts.Arithmetic.Pick.Choice X selector),
+  Candidate X j → ∀ (m : Cuts.Arithmetic.Reduction.Model (MaxGraph.G j)), Nonempty (LabelTests m X.k)
+RichCircles.Quant.integrated_estimates : IntegratedEstimates
+RichCircles.Quant.quantitative_all_centres (P : Finset ℂ) (k : ℕ) (hk : 2 ≤ k) (hr : ↑k ≤ ↑P.card ^ rangeStar) :
+  {q | Rich P k q}.Finite ∧ ↑{q | Rich P k q}.ncard ≤ coeffStar * ↑P.card ^ 2 / ↑k ^ expo
+RichCircles.Quant.unit_distance_explicit :
+  ∃ A, 0 < A ∧ ∀ (P : Finset ℂ), ↑(unitCount P) ≤ A * ↑P.card ^ (4 / 3 - 1 / (2.7 * 10 ^ 138))
+'rich_unit_circles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'unit_distances' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.unit_distance_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'improved_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.paper_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.explicit_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.double_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.rich_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.plane_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.small_rich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.get_candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Candidate.agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Moment.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Moment.absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Moment.clipped_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Vector.three_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Vector.path_budget_of_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Disc.actual_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Disc.central_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.PathBudget.absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.ActualGrid.double_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.ActualGrid.candidate_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.ActualGrid.failures_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.ActualGrid.clipped_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.ActualGrid.clipped_oscillation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.numerical_conclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.usable_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.dimension_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.common_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.sixAnchorsSharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.sixAnchorsContradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.QWin.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tests.sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tests.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tests.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.pool_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.J_far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.J_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Budget.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Budget.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Neg.n1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Neg.n2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Neg.recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.heights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.predicted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.edge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Restore.restored' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.path_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.integrated_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.candidate_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.finite_quantitative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.quantitative_all_centres' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.unit_of_appendix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.unit_distance_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+QuantCheck passed 57 axiom checks.
+theorem k_rich_unit_circles : ∀ (b : ℝ),
+  2 < b →
+    ∃ C δ,
+      0 < C ∧
+        0 < δ ∧
+          ∀ (P : Finset ℂ) (k : ℕ),
+            2 ≤ k →
+              ↑k ≤ ↑P.card ^ δ →
+                {q | k ≤ {x ∈ P | dist x q = 1}.card}.Finite ∧
+                  ↑{q | k ≤ {x ∈ P | dist x q = 1}.card}.ncard ≤ C * ↑P.card ^ 2 / ↑k ^ b :=
+RichCircles.allRichCentres
+'k_rich_unit_circles' depends on axioms: [propext, Classical.choice, Quot.sound]
+PlainCheck passed 1 axiom checks.
+Replaying 5809 declarations in 244 local modules
+Kernel replay succeeded.
+Lean replay and axiom checks passed.

@@ -1,0 +1,1 @@
+The second closeout run ended with process status 143. No kernel result was emitted. The two reader files were checked. The empty kernel-replay.txt is retained as recorded. This is not a successful replay.

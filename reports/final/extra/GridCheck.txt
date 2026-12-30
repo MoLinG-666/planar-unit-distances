@@ -1,0 +1,83 @@
+structure RichCircles.Cuts.Series : Type 1
+number of parameters: 0
+fields:
+  RichCircles.Cuts.Series.V : ℕ → Type
+  RichCircles.Cuts.Series.X : ℕ → Type
+  RichCircles.Cuts.Series.a : (n : ℕ) → System (self.V n) (self.X n)
+  RichCircles.Cuts.Series.C : ℝ
+  RichCircles.Cuts.Series.budget : (n : ℕ) → Budget (self.a n) self.C
+  RichCircles.Cuts.Series.tau : Filter.Tendsto (fun n => (self.a n).par.τ) Filter.atTop (nhds 0)
+  RichCircles.Cuts.Series.smallSets : Filter.Tendsto (fun n => (self.a n).par.η) Filter.atTop (nhds 0)
+  RichCircles.Cuts.Series.bands : ∀ (M : ℝ), 0 < M → ∃ K, ∀ᶠ (n : ℕ) in Filter.atTop, Nonempty (Bands (self.a n) K M)
+constructor:
+  RichCircles.Cuts.Series.mk (V X : ℕ → Type) (a : (n : ℕ) → System (V n) (X n)) (C : ℝ)
+    (budget : (n : ℕ) → Budget (a n) C) (tau : Filter.Tendsto (fun n => (a n).par.τ) Filter.atTop (nhds 0))
+    (smallSets : Filter.Tendsto (fun n => (a n).par.η) Filter.atTop (nhds 0))
+    (bands : ∀ (M : ℝ), 0 < M → ∃ K, ∀ᶠ (n : ℕ) in Filter.atTop, Nonempty (Bands (a n) K M)) : Series
+structure RichCircles.Cuts.System.{u_3, u_4} (V : Type u_3) (X : Type u_4) : Type (max u_3 u_4)
+number of parameters: 2
+fields:
+  RichCircles.Cuts.System.par : Params
+  RichCircles.Cuts.System.weight : Mass V
+  RichCircles.Cuts.System.atV : V → Site self.par X
+  RichCircles.Cuts.System.paths : Mass X
+  RichCircles.Cuts.System.common : ∀ (v : V), (self.atV v).p.law = self.paths
+  RichCircles.Cuts.System.formula : ∀ (i : X), (self.weight.E fun v => ((self.atV v).p.jump i).base) = 0
+constructor:
+  RichCircles.Cuts.System.mk.{u_3, u_4} {V : Type u_3} {X : Type u_4} (par : Params) (weight : Mass V)
+    (atV : V → Site par X) (paths : Mass X) (common : ∀ (v : V), (atV v).p.law = paths)
+    (formula : ∀ (i : X), (weight.E fun v => ((atV v).p.jump i).base) = 0) : System V X
+def RichCircles.Cuts.System.S.{u_1, u_2} : {X : Type u_1} → {V : Type u_2} → System V X → ℝ :=
+fun {X} {V} a => a.weight.E fun v => (a.atV v).S
+def RichCircles.Cuts.System.F.{u_1, u_2} : {X : Type u_1} → {V : Type u_2} → System V X → ℝ :=
+fun {X} {V} a => a.weight.E fun v => (a.atV v).F
+def RichCircles.Cuts.Site.S.{u_1} : {X : Type u_1} → {P : Params} → Site P X → ℝ :=
+fun {X} {P} v => ∫ (s : ℝ), v.f s
+def RichCircles.Cuts.Site.F.{u_1} : {X : Type u_1} → {P : Params} → Site P X → ℝ :=
+fun {X} {P} v => ∫ (s : ℝ), v.f s ^ 2
+def RichCircles.Cuts.Budget.error : ℝ → ℝ → ℝ → ℝ :=
+fun C τ η => 4 * τ + (4 * η + 2 * τ) * C + 8 * C * τ + 18 * C ^ 2 * τ + 6 * τ * C
+RichCircles.Cuts.Jump.uniform (j : Jump) (k : Kernel) (t : ℝ) : j.score k t + j.gain t ≤ j.base + (j.c + 4 * k.cost)
+RichCircles.Cuts.System.uniformUpper.{u_1, u_2} {X : Type u_1} {V : Type u_2} (a : System V X) (t : V → ℝ) :
+  ((a.weight.E fun v => (a.atV v).p.score (t v)) + a.weight.E fun v => (a.atV v).p.gain (t v)) ≤ a.cost
+RichCircles.Cuts.Budget.uniform.{u_1, u_2} {V : Type u_1} {X : Type u_2} {a : System V X} {C : ℝ} (w : Budget a C)
+  (t : V → ℝ) (ht : ∀ (v : V), (a.atV v).p.center (t v)) :
+  ((1 / 2 * a.weight.E fun v => (a.atV v).gap (t v)) + a.weight.E fun v => (a.atV v).p.gain (t v)) ≤
+    C + Budget.error C a.par.τ a.par.η * (a.S + 1)
+RichCircles.Cuts.System.both.{u_1, u_2} {X : Type u_1} {V : Type u_2} (a : System V X) :
+  a.energy ≤ 4 * (a.edgeCost + a.loss)
+RichCircles.Cuts.System.doubleBound.{u_1, u_2} {X : Type u_1} {V : Type u_2} (a : System V X) {ε : ℝ} (he : 0 < ε) :
+  ε * a.D ≤ (ε * a.par.ρ + ε ^ 2) * a.S + ε * a.padding + a.cost + a.loss
+RichCircles.Cuts.Series.uniform (s : Series) :
+  ∃ e,
+    Filter.Tendsto e Filter.atTop (nhds 0) ∧
+      ∀ (n : ℕ) (t : s.V n → ℝ),
+        (∀ (v : s.V n), ((s.a n).atV v).p.center (t v)) →
+          ((1 / 2 * (s.a n).weight.E fun v => ((s.a n).atV v).gap (t v)) +
+              (s.a n).weight.E fun v => ((s.a n).atV v).p.gain (t v)) ≤
+            s.C + e n * (s.S n + 1)
+RichCircles.Cuts.Series.uniformLittleO (s : Series) (ε : ℝ) (he : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (t : s.V n → ℝ),
+      (∀ (v : s.V n), ((s.a n).atV v).p.center (t v)) →
+        ((1 / 2 * (s.a n).weight.E fun v => ((s.a n).atV v).gap (t v)) +
+            (s.a n).weight.E fun v => ((s.a n).atV v).p.gain (t v)) ≤
+          ε * s.S n
+RichCircles.Cuts.Budget.realCuts.{u_1, u_2} {X : Type u_1} {V : Type u_2} {a : System V X} {C : ℝ} (w : Budget a C)
+  (hw : ∀ (v : V), 0 ≤ (a.atV v).p.k.width) (t : V → ℝ) :
+  ((1 / 2 * a.weight.E fun v => (a.atV v).gap (t v)) + a.weight.E fun v => (a.atV v).p.gain (t v)) ≤
+    C + Budget.error C a.par.τ a.par.η * (a.S + 1) + 4 * a.par.τ * a.weight.E fun v => |t v - (a.atV v).p.project (t v)|
+RichCircles.Cuts.Series.growth (s : Series) : Filter.Tendsto s.S Filter.atTop Filter.atTop
+RichCircles.Cuts.Series.doubleLimit (s : Series) : Filter.Tendsto (fun n => s.D n / s.S n) Filter.atTop (nhds 0)
+RichCircles.Cuts.Series.assertionA (s : Series) :
+  Filter.Tendsto s.S Filter.atTop Filter.atTop ∧ Filter.Tendsto (fun n => s.F n / s.S n) Filter.atTop (nhds 0)
+'RichCircles.Cuts.Jump.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.System.uniformUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Budget.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.System.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Series.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Series.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Series.doubleLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Series.assertionA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Series.uniformLittleO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Budget.realCuts' depends on axioms: [propext, Classical.choice, Quot.sound]

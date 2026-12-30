@@ -1,0 +1,46 @@
+172 modules, 5 workers
+22.3 168 / 172 QuantDiscActual 21.6s
+FAILED QuantRotation 1 QuantRotation.lean:141:10: error: linarith failed to find a contradiction
+case pos
+P Q : Type
+inst✝² : Fintype P
+inst✝¹ : Fintype Q
+inst✝ : Nonempty P
+G : Graph P Q
+S SR cR I D₁ N₁ N₂ : ℝ
+X : P → ℝ
+Y : Q → ℝ
+l : Binary G
+c : Conclusion S SR cR D₁ N₁ N₂
+b : Comparison G S SR cR I N₁ N₂ X Y
+hi : I ≤ 5 * (3 / 10 ^ 13)
+h e : Path P Q → ℝ
+nn : ∀ (i : Path P Q), 0 ≤ e i
+pred : (first G).E e ≤ D₁ + 4 * (cR + I)
+upper : ∀ (i : Path P Q), 2 * h i ≤ 2 * mid X i + e i
+lower : G.κ.E Y - 2 * cR - 2 * I - 4 * (S / 50000) ≤ (first G).E h
+m : |G.μ.E X - G.κ.E Y| ≤ 14 * (S / 50000)
+w : |G.μ.E X - SR / 2| ≤ 21 * (S / 50000)
+t : ((first G).E fun i => |mid X i - G.μ.E X|) ≤ 1950 * (S / 50000)
+big : 50000 < S
+he : (first G).E e ≤ 83 * (S / 50000)
+ma : ((first G).E fun i => |h i - mid X i|) ≤ (first G).E e + G.μ.E X - (first G).E h
+me : ((first G).E fun i => |h i - mid X i|) ≤ 111 * (S / 50000)
+mh :
+  ((first G).E fun i => |h i - SR / 2|) ≤
+    ((first G).E fun i => |h i - mid X i|) + (((first G).E fun i => |mid X i - G.μ.E X|) + |G.μ.E X - SR / 2|)
+mh' : ((first G).E fun i => |h i - SR / 2|) ≤ 2082 * (S / 50000)
+f : Path P Q → ℝ := fun i => bit (usable S h e i.2 i.1.2 i.1.1)
+i : Path P Q
+good : ¬(S / 4 ≤ h i ∧ e i ≤ 27e-4 * S)
+hf : f i = 0
+z : S / 4 ≤ h i
+a : 27e-4 * S < e i
+a✝ : 120 * e i + |h i - SR / 2| + (SR / 2 - h i) < 16000 * (S / 50000) * (1 - 0)
+⊢ False
+failed
+
+35.5 169 / 172 QuantCrossTests 34.7s
+50.0 170 / 172 QuantCrossLaw 14.6s
+68.2 171 / 172 QuantCross 18.1s
+Built 171 in 68.2 s, failed {'QuantRotation'} blocking 0 modules

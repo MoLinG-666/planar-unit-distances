@@ -1,0 +1,758 @@
+def RichCircles.RichCircleBound : Prop :=
+∀ (b : ℝ),
+  2 < b →
+    ∃ C δ,
+      0 < C ∧
+        0 < δ ∧
+          ∀ (P Q : Finset ℂ) (k : ℕ),
+            2 ≤ k → ↑k ≤ ↑P.card ^ δ → (∀ q ∈ Q, Rich P k q) → ↑Q.card * ↑k ^ b ≤ C * ↑P.card ^ 2
+structure RichCircles.Cuts.Arithmetic.Pick.Run (b : ℝ) : Type 1
+number of parameters: 1
+fields:
+  RichCircles.Cuts.Arithmetic.Pick.Run.hb : 2 < b
+  RichCircles.Cuts.Arithmetic.Pick.Run.X : ℕ → Pick.Input
+  RichCircles.Cuts.Arithmetic.Pick.Run.many : ∀ (n : ℕ), (self.X n).many b
+  RichCircles.Cuts.Arithmetic.Pick.Run.grow : Filter.Tendsto (fun n => (self.X n).k) Filter.atTop Filter.atTop
+  RichCircles.Cuts.Arithmetic.Pick.Run.sparse : ∀ (r : ℝ), ∀ᶠ (n : ℕ) in Filter.atTop, (self.X n).k ^ r ≤ (self.X n).N
+  RichCircles.Cuts.Arithmetic.Pick.Run.j : (n : ℕ) → Pick.Choice (self.X n) b
+constructor:
+  RichCircles.Cuts.Arithmetic.Pick.Run.mk {b : ℝ} (hb : 2 < b) (X : ℕ → Pick.Input) (many : ∀ (n : ℕ), (X n).many b)
+    (grow : Filter.Tendsto (fun n => (X n).k) Filter.atTop Filter.atTop)
+    (sparse : ∀ (r : ℝ), ∀ᶠ (n : ℕ) in Filter.atTop, (X n).k ^ r ≤ (X n).N) (j : (n : ℕ) → Pick.Choice (X n) b) :
+    Pick.Run b
+structure RichCircles.Cuts.Arithmetic.Pick.Input : Type 1
+number of parameters: 0
+fields:
+  RichCircles.Cuts.Arithmetic.Pick.Input.P : Type
+  RichCircles.Cuts.Arithmetic.Pick.Input.Q : Type
+  RichCircles.Cuts.Arithmetic.Pick.Input.points : Fintype self.P
+  RichCircles.Cuts.Arithmetic.Pick.Input.centers : Fintype self.Q
+  RichCircles.Cuts.Arithmetic.Pick.Input.someP : Nonempty self.P
+  RichCircles.Cuts.Arithmetic.Pick.Input.someQ : Nonempty self.Q
+  RichCircles.Cuts.Arithmetic.Pick.Input.z : self.P → ℂ
+  RichCircles.Cuts.Arithmetic.Pick.Input.u : self.Q → ℂ
+  RichCircles.Cuts.Arithmetic.Pick.Input.iz : Function.Injective self.z
+  RichCircles.Cuts.Arithmetic.Pick.Input.iu : Function.Injective self.u
+  RichCircles.Cuts.Arithmetic.Pick.Input.E : self.P → self.Q → Prop
+  RichCircles.Cuts.Arithmetic.Pick.Input.edge : ∀ (x : self.P) (q : self.Q), self.E x q → ‖self.z x - self.u q‖ = 1
+  RichCircles.Cuts.Arithmetic.Pick.Input.k : ℝ
+  RichCircles.Cuts.Arithmetic.Pick.Input.rich : 2 ≤ self.k
+  RichCircles.Cuts.Arithmetic.Pick.Input.retained : Pick.total self.E = Pick.size self.Q * self.k
+constructor:
+  RichCircles.Cuts.Arithmetic.Pick.Input.mk (P Q : Type) [points : Fintype P] [centers : Fintype Q] [someP : Nonempty P]
+    [someQ : Nonempty Q] (z : P → ℂ) (u : Q → ℂ) (iz : Function.Injective z) (iu : Function.Injective u)
+    (E : P → Q → Prop) (edge : ∀ (x : P) (q : Q), E x q → ‖z x - u q‖ = 1) (k : ℝ) (rich : 2 ≤ k)
+    (retained : Pick.total E = Pick.size Q * k) : Pick.Input
+structure RichCircles.Cuts.Arithmetic.Pick.Choice (X : Pick.Input) (b : ℝ) : Type
+number of parameters: 2
+fields:
+  RichCircles.Cuts.Arithmetic.Pick.Choice.s : Finset X.P
+  RichCircles.Cuts.Arithmetic.Pick.Choice.t : Finset X.Q
+  RichCircles.Cuts.Arithmetic.Pick.Choice.win : Pick.Winner X.E (Pick.gamma b) self.s self.t
+constructor:
+  RichCircles.Cuts.Arithmetic.Pick.Choice.mk {X : Pick.Input} {b : ℝ} (s : Finset X.P) (t : Finset X.Q)
+    (win : Pick.Winner X.E (Pick.gamma b) s t) : Pick.Choice X b
+structure RichCircles.Cuts.Arithmetic.Pick.Winner {P Q : Type} [Fintype P] [Fintype Q] (E : P → Q → Prop) (γ : ℝ)
+  (s : Finset P) (t : Finset Q) : Prop
+number of parameters: 8
+fields:
+  RichCircles.Cuts.Arithmetic.Pick.Winner.pos : 0 < Pick.score E γ s t
+  RichCircles.Cuts.Arithmetic.Pick.Winner.best : ∀ (u : Finset P) (v : Finset Q),
+      Pick.score E γ u v ≤ Pick.score E γ s t
+constructor:
+  RichCircles.Cuts.Arithmetic.Pick.Winner.mk {P Q : Type} [Fintype P] [Fintype Q] {E : P → Q → Prop} {γ : ℝ}
+    {s : Finset P} {t : Finset Q} (pos : 0 < Pick.score E γ s t)
+    (best : ∀ (u : Finset P) (v : Finset Q), Pick.score E γ u v ≤ Pick.score E γ s t) : Pick.Winner E γ s t
+def RichCircles.Cuts.Arithmetic.Pick.score : {P Q : Type} →
+  [Fintype P] → [Fintype Q] → (P → Q → Prop) → ℝ → Finset P → Finset Q → ℝ :=
+fun {P Q} [Fintype P] [Fintype Q] E γ s t => (Pick.e E s t - ↑t.card) / Pick.density s t ^ (1 + γ)
+def RichCircles.Cuts.Arithmetic.Pick.density : {P Q : Type} → [Fintype P] → [Fintype Q] → Finset P → Finset Q → ℝ :=
+fun {P Q} [Fintype P] [Fintype Q] s t => ↑s.card / Pick.size P + ↑t.card / Pick.size Q
+def RichCircles.Cuts.Arithmetic.Pick.gamma : ℝ → ℝ :=
+fun b => 1 / (2 * (b - 1))
+def RichCircles.Cuts.Arithmetic.Pick.Input.many : Pick.Input → ℝ → Prop :=
+fun X b => X.N ^ 2 ≤ X.m * X.k ^ b
+structure RichCircles.Cuts.Arithmetic.Pick.Violation (X : Pick.Input) (b : ℝ) (n : ℕ) : Prop
+number of parameters: 3
+fields:
+  RichCircles.Cuts.Arithmetic.Pick.Violation.same : X.sameDegree
+  RichCircles.Cuts.Arithmetic.Pick.Violation.narrow : X.k ^ Pick.step n ≤ X.N
+  RichCircles.Cuts.Arithmetic.Pick.Violation.beats : Pick.step n * X.N ^ 2 < X.m * X.k ^ b
+constructor:
+  RichCircles.Cuts.Arithmetic.Pick.Violation.mk {X : Pick.Input} {b : ℝ} {n : ℕ} (same : X.sameDegree)
+    (narrow : X.k ^ Pick.step n ≤ X.N) (beats : Pick.step n * X.N ^ 2 < X.m * X.k ^ b) : Pick.Violation X b n
+@[reducible] def RichCircles.Cuts.Arithmetic.Pick.Run.Models : {b : ℝ} → Pick.Run b → Type 1 :=
+fun {b} r => (n : ℕ) → Reduction.Model (r.G n)
+structure RichCircles.Cuts.Arithmetic.Reduction.Model {P Q : Type} [Fintype P] [Fintype Q] (G : Walk.Graph P Q) : Type 1
+number of parameters: 5
+fields:
+  RichCircles.Cuts.Arithmetic.Reduction.Model.K : Type
+  RichCircles.Cuts.Arithmetic.Reduction.Model.field : Field self.K
+  RichCircles.Cuts.Arithmetic.Reduction.Model.number : NumberField self.K
+  RichCircles.Cuts.Arithmetic.Reduction.Model.layout : Layout G self.K
+constructor:
+  RichCircles.Cuts.Arithmetic.Reduction.Model.mk {P Q : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q} (K : Type)
+    [field : Field K] [number : NumberField K] (layout : Layout G K) : Reduction.Model G
+def RichCircles.Cuts.Arithmetic.Reduction.Model.separated : {P Q : Type} →
+  [inst : Fintype P] → [inst_1 : Fintype Q] → {G : Walk.Graph P Q} → Reduction.Model G → Prop :=
+fun {P Q} [Fintype P] [Fintype Q] {G} M =>
+  Function.Injective M.layout.w ∧ Function.Injective M.layout.b ∧ ∃ i, i ^ 2 = -1
+structure RichCircles.Cuts.Arithmetic.Layout.{u_2, u_3, u_5} {P : Type u_2} {Q : Type u_3} [Fintype P] [Fintype Q]
+  (G : Walk.Graph P Q) (K : Type u_5) [Field K] : Type (max (max u_2 u_3) u_5)
+number of parameters: 7
+fields:
+  RichCircles.Cuts.Arithmetic.Layout.z : P → K
+  RichCircles.Cuts.Arithmetic.Layout.u : Q → K
+  RichCircles.Cuts.Arithmetic.Layout.w : P → K
+  RichCircles.Cuts.Arithmetic.Layout.b : Q → K
+  RichCircles.Cuts.Arithmetic.Layout.injP : Function.Injective self.z
+  RichCircles.Cuts.Arithmetic.Layout.injQ : Function.Injective self.u
+  RichCircles.Cuts.Arithmetic.Layout.nz : ∀ (x : P) (q : Q), G.edge x q → self.z x - self.u q ≠ 0
+  RichCircles.Cuts.Arithmetic.Layout.reciprocal : ∀ (x : P) (q : Q),
+      G.edge x q → self.w x - self.b q = (self.z x - self.u q)⁻¹
+constructor:
+  RichCircles.Cuts.Arithmetic.Layout.mk.{u_2, u_3, u_5} {P : Type u_2} {Q : Type u_3} [Fintype P] [Fintype Q]
+    {G : Walk.Graph P Q} {K : Type u_5} [Field K] (z : P → K) (u : Q → K) (w : P → K) (b : Q → K)
+    (injP : Function.Injective z) (injQ : Function.Injective u) (nz : ∀ (x : P) (q : Q), G.edge x q → z x - u q ≠ 0)
+    (reciprocal : ∀ (x : P) (q : Q), G.edge x q → w x - b q = (z x - u q)⁻¹) : Layout G K
+def RichCircles.Cuts.Arithmetic.Reduction.Model.order : {P Q : Type} →
+  [inst : Fintype P] → [inst_1 : Fintype Q] → {G : Walk.Graph P Q} → (M : Reduction.Model G) → Index M.K → P × Q → ℝ :=
+fun {P Q} [Fintype P] [Fintype Q] {G} M v e => -Real.log ((md v).ab (M.layout.z e.1 - M.layout.u e.2))
+def RichCircles.Cuts.Arithmetic.Reduction.Model.f : {P Q : Type} →
+  [inst : Fintype P] →
+    [inst_1 : Fintype Q] → [Nonempty P] → {G : Walk.Graph P Q} → (M : Reduction.Model G) → Index M.K → ℝ → ℝ :=
+fun {P Q} [Fintype P] [Fintype Q] [Nonempty P] {G} M v s =>
+  min (G.inc.E fun e => bit (s < M.order v e)) (G.inc.E fun e => bit (M.order v e ≤ s))
+def RichCircles.Cuts.Arithmetic.Reduction.Model.primes : {P Q : Type} →
+  [inst : Fintype P] →
+    [inst_1 : Fintype Q] →
+      [Nonempty P] → {G : Walk.Graph P Q} → (M : Reduction.Model G) → Finset (NumberField.FinitePlace M.K) :=
+fun {P Q} [Fintype P] [Fintype Q] [Nonempty P] {G} M => (M.layout.sampler (Walk.Partition.start Q)).primes
+def RichCircles.Cuts.Arithmetic.Reduction.Model.scaled : {P Q : Type} →
+  [inst : Fintype P] →
+    [inst_1 : Fintype Q] →
+      [Nonempty P] → {G : Walk.Graph P Q} → (M : Reduction.Model G) → (Index M.K → ℝ) → Index M.K → ℝ → ℝ :=
+fun {P Q} [Fintype P] [Fintype Q] [Nonempty P] {G} M d v s =>
+  min (G.inc.E fun e => bit (s < M.order v e / d v)) (G.inc.E fun e => bit (M.order v e / d v ≤ s))
+def RichCircles.Cuts.Arithmetic.Reduction.Model.S : {P Q : Type} →
+  [inst : Fintype P] → [inst_1 : Fintype Q] → [Nonempty P] → {G : Walk.Graph P Q} → Reduction.Model G → ℝ :=
+fun {P Q} [Fintype P] [Fintype Q] [Nonempty P] {G} M => (weights M.primes).E fun v => ∫ (s : ℝ), M.f v s
+def RichCircles.Cuts.Arithmetic.Reduction.Model.F : {P Q : Type} →
+  [inst : Fintype P] → [inst_1 : Fintype Q] → [Nonempty P] → {G : Walk.Graph P Q} → Reduction.Model G → ℝ :=
+fun {P Q} [Fintype P] [Fintype Q] [Nonempty P] {G} M => (weights M.primes).E fun v => ∫ (s : ℝ), M.f v s ^ 2
+RichCircles.Cuts.Arithmetic.Pick.Run.assertionA {b : ℝ} (r : Pick.Run b) (M : r.Models) :
+  Filter.Tendsto (fun n => (M n).S) Filter.atTop Filter.atTop ∧
+    Filter.Tendsto (fun n => (M n).F / (M n).S) Filter.atTop (nhds 0)
+RichCircles.Cuts.Arithmetic.Pick.Run.separated {b : ℝ} (r : Pick.Run b) : ∃ Y, ∀ (n : ℕ), (Y n).separated
+RichCircles.Cuts.Arithmetic.Pick.Run.uniform {b : ℝ} (r : Pick.Run b) (M : r.Models) :
+  ∃ off d H,
+    ∃ (ha : ∀ (n : ℕ), Pick.Accurate (r.G (n + off)) (Pick.gamma b) (d n)) (l : Pick.Large H (Pick.gamma b)),
+      Filter.Tendsto d Filter.atTop (nhds 0) ∧
+        let s := r.steps M ha l;
+        ∀ (ε : ℝ),
+          0 < ε →
+            ∀ᶠ (n : ℕ) in Filter.atTop,
+              ∀ (t : Index (s n).K → ℝ),
+                (∀ (v : Index (s n).input.K), ((s n).input.sys.atV v).p.center (t v)) →
+                  ((1 / 2 * (s n).input.sys.weight.E fun v => ((s n).input.sys.atV v).gap (t v)) +
+                      (s n).input.sys.weight.E fun v => ((s n).input.sys.atV v).p.gain (t v)) ≤
+                    ε * (s n).input.S
+RichCircles.Cuts.Arithmetic.Pick.assertionA_of_failure (bad : ¬RichCircleBound) :
+  ∃ b r,
+    (∀ (n : ℕ), Pick.Violation (r.X n) b n) ∧
+      (∃ M, ∀ (n : ℕ), (M n).separated) ∧
+        ∀ (M : r.Models),
+          Filter.Tendsto (fun n => (M n).S) Filter.atTop Filter.atTop ∧
+            Filter.Tendsto (fun n => (M n).F / (M n).S) Filter.atTop (nhds 0)
+RichCircles.Cuts.Arithmetic.Edge.split {T : Type} [Fintype T] (f : T → ℝ) (i : T) : ∑ j, bit (i = j) * f j = f i
+RichCircles.Cuts.Arithmetic.Edge.one {T : Type} [Fintype T] (i : T) : ∑ j, bit (i = j) = 1
+RichCircles.Cuts.Arithmetic.Edge.rect_le {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (U : P → Prop) (V : Q → Prop) : Edge.boxMass G U V ≤ Edge.mass G U V
+RichCircles.Cuts.Arithmetic.Edge.massEq {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (U : P → Prop) (V : Q → Prop) : Edge.mass G U V = (G.μ.E fun x => bit (U x)) + G.κ.E fun q => bit (V q)
+RichCircles.Cuts.Arithmetic.Edge.crossEq {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (U : P → Prop) (V : Q → Prop) : Edge.cross G U V = Edge.mass G U V - 2 * Edge.boxMass G U V
+RichCircles.Cuts.Arithmetic.Edge.compl {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (U : P → Prop) (V : Q → Prop) : (Edge.mass G (fun x => ¬U x) fun q => ¬V q) = 2 - Edge.mass G U V
+RichCircles.Cuts.Arithmetic.Expansion.agreement {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {p : Params} (b : Expansion G p) {T : Type} [Fintype T] [Nonempty T] (f : P → T) (g : Q → T) :
+  ∃ j, (Edge.mass G (fun x => f x ≠ j) fun q => g q ≠ j) ≤ p.H * G.inc.E fun e => bit (f e.1 ≠ g e.2)
+RichCircles.Cuts.Arithmetic.Reduction.number (F : Type) [Field F] [a : Algebra ℚ F] [Algebra.FiniteType ℚ F] :
+  NumberField F
+RichCircles.Cuts.Arithmetic.Reduction.specialise (A : Type) [CommRing A] [Nontrivial A] [Algebra ℚ A]
+  [Algebra.FiniteType ℚ A] : ∃ K x, ∃ (_ : NumberField K), Nonempty (A →+* K)
+RichCircles.Cuts.Arithmetic.Reduction.gensFin {T : Type} [Fintype T] (z : T → ℂ) : (Reduction.gens z).Finite
+RichCircles.Cuts.Arithmetic.Reduction.transfer {K T : Type} (z : T → ℂ) {A : Subalgebra ℚ ℂ} (h : Reduction.gens z ⊆ ↑A)
+  [Field K] (φ : ↥A →+* K) (inj : Function.Injective z) : Function.Injective (⇑φ ∘ Reduction.liftZ z h)
+RichCircles.Cuts.Arithmetic.Reduction.realizeBoth {P Q : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q} (z : P → ℂ)
+  (u : Q → ℂ) (iz : Function.Injective z) (iu : Function.Injective u)
+  (dist : ∀ (x : P) (q : Q), G.edge x q → ‖z x - u q‖ = 1) : ∃ M, M.separated
+RichCircles.Cuts.Arithmetic.Reduction.realize {P Q : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q} (z : P → ℂ)
+  (u : Q → ℂ) (iz : Function.Injective z) (iu : Function.Injective u)
+  (dist : ∀ (x : P) (q : Q), G.edge x q → ‖z x - u q‖ = 1) : Nonempty (Reduction.Model G)
+RichCircles.Cuts.Arithmetic.Edge.penalty {T X : Type} (x y : X) (i j k c : T) :
+  Edge.penal (bit (i ≠ c)) (bit (j ≠ c)) + Edge.penal (bit (k ≠ c)) (bit (j ≠ c)) - bit (j ≠ c) * Walk.eqScore x y ≤
+    Walk.off x y (Walk.pathScore i j k)
+RichCircles.Cuts.Arithmetic.Edge.avP {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (f : P × Q → ℝ) : (G.inc.E fun e => (G.points e.2).E fun y => f (y, e.2)) = G.inc.E f
+RichCircles.Cuts.Arithmetic.Edge.tails {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {p : Params} {T : Type}
+  (G : Walk.Graph P Q) (π : Walk.Partition Q) (f : P → T) (g : Q → T) (c : T) (hr : 1 / G.dQ + ↑π.size / G.dP ≤ p.ρ) :
+  ((-2 * Edge.boxMass G (fun x => f x ≠ c) fun q => g q ≠ c) - p.ρ * Edge.mass G (fun x => f x ≠ c) fun q => g q ≠ c) ≤
+    G.distinctScore π f g
+RichCircles.Cuts.Arithmetic.Edge.code_eq {T : Type} [Fintype T] (x y : T) : Edge.code x = Edge.code y ↔ x = y
+RichCircles.Cuts.Arithmetic.Edge.starMass {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {T : Type} [Fintype T]
+  (G : Walk.Graph P Q) (r c : P ⊕ Q → T) (Y : P × Q → Prop) (A : Q → Prop) (j : ℕ) :
+  (Edge.star G r c Y A).size j =
+    Edge.mass G (fun x => Edge.code (c (Sum.inl x)) = j) fun q => ¬A q ∧ Edge.code (c (Sum.inr q)) = j
+RichCircles.Cuts.Arithmetic.Edge.fail0 {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {T : Type} (G : Walk.Graph P Q)
+  (r c : P ⊕ Q → T) (Y : P × Q → Prop) : 0 ≤ Edge.failure G r c Y
+RichCircles.Cuts.Arithmetic.Edge.oriented {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {p : Params} {T : Type}
+  [Fintype T] {G : Walk.Graph P Q} (r c : P ⊕ Q → T) (Y : P × Q → Prop) (b : Expansion G p) (A : Q → Prop) (f : ℝ)
+  (h1 : ∀ (q : Q), (if A q then 1 - Edge.rate G Y q else Edge.rate G Y q) ≤ 1 / 2)
+  (h2 : (G.κ.E fun q => bit (A q)) ≤ 1 / 2) (h3 : f ≤ G.inc.E fun e => bit (Y e)) :
+  Nonempty (Mark p.H f (Edge.failure G r c Y) (Edge.firstD G Y) (Edge.firstZ G r c))
+RichCircles.Cuts.Arithmetic.Edge.marking {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {p : Params} {T : Type}
+  [Fintype T] {G : Walk.Graph P Q} (r c : P ⊕ Q → T) (Y : P × Q → Prop) (b : Expansion G p) (f : ℝ)
+  (h1 : f ≤ G.inc.E fun e => bit (Y e)) (h2 : f ≤ G.inc.E fun e => bit ¬Y e) :
+  Nonempty (Mark p.H f (Edge.failure G r c Y) (Edge.firstD G Y) (Edge.firstZ G r c))
+RichCircles.Cuts.Arithmetic.Edge.first {P Q T : Type} [Fintype T] (r c : P ⊕ Q → T) (Y : P × Q → Prop)
+  (u : Edge.Tag P Q) : (Edge.pair r c Y u).first = bit (Edge.bad r c Y (Edge.left u))
+RichCircles.Cuts.Arithmetic.Edge.second {P Q T : Type} [Fintype T] (r c : P ⊕ Q → T) (Y : P × Q → Prop)
+  (u : Edge.Tag P Q) : (Edge.pair r c Y u).second = bit (Edge.bad r c Y (Edge.right u))
+RichCircles.Cuts.Arithmetic.Edge.leftE {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (π : Walk.Partition Q) (f : P × Q → ℝ) : ((Edge.lawT G π).E fun u => f (Edge.left u)) = G.inc.E f
+RichCircles.Cuts.Arithmetic.Edge.rightE {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (π : Walk.Partition Q) (f : P × Q → ℝ) : ((Edge.lawT G π).E fun u => f (Edge.right u)) = G.inc.E f
+RichCircles.Cuts.Arithmetic.Edge.score {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {π : Walk.Partition Q} {p : Params} {T : Type} [Fintype T] (r : P ⊕ Q → T) (h : Ready G p π) :
+  -4 * p.δ ≤ (Edge.lawT G π).E fun u => (Edge.triple r u).score
+RichCircles.Cuts.Arithmetic.Edge.pairs {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {π : Walk.Partition Q} {p : Params} {T : Type} [Fintype T] (r c : P ⊕ Q → T) (Y : P × Q → Prop) (h : Ready G p π)
+  (b : Expansion G p) (f : ℝ) (h1 : f ≤ G.inc.E fun e => bit (Y e)) (h2 : f ≤ G.inc.E fun e => bit ¬Y e) :
+  Nonempty (Pairs p.H p.δ f (Edge.failure G r c Y) (Edge.Z r c G π))
+RichCircles.Cuts.Arithmetic.Edge.parE {T U : Type} (m : Mass T) (n : Mass U) (f : T × U → ℝ) :
+  (Edge.parallel m n).E f = m.E fun x => n.E fun y => f (x, y)
+RichCircles.Cuts.Arithmetic.Edge.bitAnd (a b : Prop) : bit (a ∧ b) = bit a * bit b
+RichCircles.Cuts.Arithmetic.Edge.neg (a : Prop) : (bit ¬a) = 1 - bit a
+RichCircles.Cuts.Arithmetic.Edge.parHit {T U : Type} (m : Mass T) (n : Mass U) (A : T → Prop) (B : U → Prop) :
+  ((Edge.parallel m n).E fun i => bit (A i.1 ∧ B i.2)) = (m.E fun i => bit (A i)) * n.E fun j => bit (B j)
+RichCircles.Cuts.Arithmetic.Edge.correctness {T : Type} (m : Mass T) (h : m.total = 1) (A : T → Prop) (b : Prop) :
+  (m.E fun i => bit (A i ↔ b)) = 1 - |(m.E fun i => bit (A i)) - bit b|
+RichCircles.Cuts.Arithmetic.Edge.gridOne {K : Type} [Field K] [NumberField K] {V : Type} [Fintype V] (v : Index K)
+  (z w : V → K) (s : ℝ) : (Edge.gridsAt v z w s).total = 1
+RichCircles.Cuts.Arithmetic.Edge.agreeOrd {K : Type} [Field K] [NumberField K] {V : Type} [Fintype V]
+  (v : NumberField.InfinitePlace K) (z : V → K) (s : ℝ) (x y : V) :
+  ((patterns (Sum.inl v) z s).E fun t => bit (t x = t y)) = Squares.probability (⇑v.embedding ∘ z) s x y
+RichCircles.Cuts.Arithmetic.Edge.actualBoth {K : Type} [Field K] [NumberField K] {V : Type} [Fintype V] {v : Index K}
+  {z w : V → K} {x q y : V} {j : Jump} (D : Arithmetic.Dist v z w x q y j) (s : ℝ) :
+  ((Edge.gridsAt v z w s).E fun t => bit (t.1 x = t.1 y ∧ t.2 x = t.2 y)) = both v j s
+RichCircles.Cuts.Arithmetic.Layout.avgFailure {P Q K : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {p : Params} [Field K] [NumberField K] (l : Layout G K) (π : Walk.Partition Q) (v : Index K) (a : Scale p) :
+  ∀ᵐ (s : ℝ), ((Edge.gridsAt v l.Z l.U s).E fun t => Edge.failure G t.1 t.2 (l.Y π v s)) = (l.sampler π).fail a v s
+RichCircles.Cuts.Arithmetic.Layout.avgDouble {P Q K : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  [Field K] [NumberField K] (l : Layout G K) (π : Walk.Partition Q) (v : Index K) (s : ℝ) :
+  ((Edge.gridsAt v l.Z l.U s).E fun t => Edge.Z t.1 t.2 G π) = (l.sampler π).dual v s
+RichCircles.Cuts.Arithmetic.Pick.num0 {T : Type} [Fintype T] (U : T → Prop) : 0 ≤ Pick.num U
+RichCircles.Cuts.Arithmetic.Pick.numFull (T : Type) [Fintype T] : Pick.num Pick.full = ↑(Fintype.card T)
+RichCircles.Cuts.Arithmetic.Pick.numNeg {T : Type} [Fintype T] (U : T → Prop) :
+  Pick.num (Pick.neg U) = ↑(Fintype.card T) - Pick.num U
+RichCircles.Cuts.Arithmetic.Pick.totalEq {P Q : Type} [Fintype P] [Fintype Q] (E : P → Q → Prop) :
+  Pick.total E = ∑ x, ∑ q, bit (E x q)
+RichCircles.Cuts.Arithmetic.Pick.totalG {P Q : Type} [Fintype P] [Fintype Q] (G : Walk.Graph P Q) :
+  Pick.total G.edge = G.edges
+RichCircles.Cuts.Arithmetic.Pick.volG {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (U : P → Prop) (V : Q → Prop) : Pick.vol G.edge U V / G.edges = Edge.boxMass G U V
+RichCircles.Cuts.Arithmetic.Pick.Maximal.range {P Q : Type} [Fintype P] [Fintype Q] {a c γ : ℝ} {E : P → Q → Prop}
+  (h : Pick.Maximal E a c γ) (U : P → Prop) (V : Q → Prop) :
+  0 ≤ a * Pick.num U + c * Pick.num V ∧ a * Pick.num U + c * Pick.num V ≤ 1
+RichCircles.Cuts.Arithmetic.Pick.Maximal.linear {P Q : Type} [Fintype P] [Fintype Q] {a c γ : ℝ} {E : P → Q → Prop}
+  (h : Pick.Maximal E a c γ) (U : P → Prop) (V : Q → Prop) :
+  Pick.vol E U V - Pick.num V ≤ Pick.excess E * (a * Pick.num U + c * Pick.num V)
+RichCircles.Cuts.Arithmetic.Pick.Maximal.delP {P Q : Type} [Fintype P] [Fintype Q] {a c γ : ℝ} {E : P → Q → Prop}
+  (h : Pick.Maximal E a c γ) (x : P) : Pick.excess E * a ≤ ↑{q | E x q}.card
+RichCircles.Cuts.Arithmetic.Pick.Maximal.delQ {P Q : Type} [Fintype P] [Fintype Q] {a c γ : ℝ} {E : P → Q → Prop}
+  (h : Pick.Maximal E a c γ) (q : Q) : Pick.excess E * c ≤ ↑{x | E x q}.card
+RichCircles.Cuts.Arithmetic.Pick.chord {x y u v : ℂ} (ne : x ≠ y) (a : ‖x - u‖ = 1) (b : ‖y - u‖ = 1) (c : ‖x - v‖ = 1)
+  (d : ‖y - v‖ = 1) : u = v ∨ u + v = x + y
+RichCircles.Cuts.Arithmetic.Pick.two {T : Type} (s : Finset T) (f : T → ℂ) (i : Function.Injective f) (w : ℂ)
+  (e : ∀ u ∈ s, ∀ v ∈ s, u = v ∨ f u + f v = w) : s.card ≤ 2
+RichCircles.Cuts.Arithmetic.Pick.common {P Q : Type} [Fintype Q] {E : P → Q → Prop} {z : P → ℂ} {u : Q → ℂ}
+  (iz : Function.Injective z) (iu : Function.Injective u) (edge : ∀ (x : P) (q : Q), E x q → ‖z x - u q‖ = 1) (x y : P)
+  (hn : x ≠ y) : {q | E x q ∧ E y q}.card ≤ 2
+RichCircles.Cuts.Arithmetic.Pick.counts {P Q : Type} [Fintype P] [Fintype Q] (G : Walk.Graph P Q) :
+  ∑ q, G.dq q * (G.dq q - 1) ≤ 2 * ↑(Fintype.card P) ^ 2
+RichCircles.Cuts.Arithmetic.Pick.pairBound {P Q : Type} [Fintype P] [Fintype Q] (G : Walk.Graph P Q)
+  (h : 0 < Pick.excess G.edge) : Pick.excess G.edge ^ 2 ≤ ↑(Fintype.card Q) * (2 * ↑(Fintype.card P) ^ 2)
+RichCircles.Cuts.Arithmetic.Pick.mpos {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (U : P → Prop) (V : Q → Prop) : 0 ≤ Edge.mass G U V
+RichCircles.Cuts.Arithmetic.Pick.cpos {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (U : P → Prop) (V : Q → Prop) : 0 ≤ Edge.cross G U V
+RichCircles.Cuts.Arithmetic.Pick.invert {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (U : P → Prop) (V : Q → Prop) : Edge.boxMass G (Pick.neg U) (Pick.neg V) = 1 - Edge.mass G U V + Edge.boxMass G U V
+RichCircles.Cuts.Arithmetic.Pick.costQ {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (V : Q → Prop) : Pick.num V / G.edges ≤ 1 / G.dQ * G.κ.E fun q => bit (V q)
+RichCircles.Cuts.Arithmetic.Pick.half {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (hd : 1 / G.dQ ≤ 1 / 32) : 1 / 2 ≤ Pick.excess G.edge / G.edges
+RichCircles.Cuts.Arithmetic.Pick.Maximal.deleted {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {a c γ : ℝ} (h : Pick.Maximal G.edge a c γ) (U : P → Prop) (V : Q → Prop) :
+  Pick.excess G.edge / G.edges * (a * Pick.num U + c * Pick.num V) ≤ Edge.mass G U V - Edge.boxMass G U V
+RichCircles.Cuts.Arithmetic.Pick.Maximal.high {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {a c γ : ℝ} (h : Pick.Maximal G.edge a c γ) (U : P → Prop) (V : Q → Prop) {s : ℝ}
+  (hs : a * Pick.num U + c * Pick.num V ≤ s) :
+  Edge.boxMass G U V ≤ (Edge.mass G U V - Edge.boxMass G U V) * s ^ γ + 1 / G.dQ * Edge.mass G U V
+RichCircles.Cuts.Arithmetic.Pick.Maximal.smallBox {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {a c γ : ℝ} (h : Pick.Maximal G.edge a c γ) (hd : 1 / G.dQ ≤ 1 / 32) (U : P → Prop) (V : Q → Prop) {s : ℝ}
+  (hs : Edge.mass G U V ≤ s) : Edge.boxMass G U V ≤ ((2 * s) ^ γ + 1 / G.dQ) * Edge.mass G U V
+RichCircles.Cuts.Arithmetic.Edge.miss {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {π : Walk.Partition Q} {p : Params} (h : Ready G p π) (b : Expansion G p) (i : GridPatterns.PartitionBits (P ⊕ Q))
+  (f ι : ℝ) (hh : (G.inc.E fun e => bit ¬Edge.hit i e) ≤ f + ι) :
+  Nonempty (Miss p.H p.η p.τ p.ρ f ι (GridPatterns.distinct G π i))
+RichCircles.Cuts.Arithmetic.Layout.marginals {P Q K : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  [Field K] [NumberField K] (l : Layout G K) (π : Walk.Partition Q) (v : Index K) (s : ℝ) :
+  (G.inc.E fun e => bit (l.Y π v s e)) = above ((l.sampler π).ord v) s ∧
+    (G.inc.E fun e => bit ¬l.Y π v s e) = cdf ((l.sampler π).ord v) s
+RichCircles.Cuts.Arithmetic.Layout.markLevel {P Q K : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {p : Params} [Field K] [NumberField K] (l : Layout G K) (π : Walk.Partition Q) (v : Index K) (h : Ready G p π)
+  (b : Expansion G p) (a : Scale p) :
+  ∀ᵐ (s : ℝ), Nonempty (Inside p ((l.sampler π).fraction v s) ((l.sampler π).fail a v s) ((l.sampler π).dual v s))
+RichCircles.Cuts.Arithmetic.Layout.tailLevel {P Q K : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {p : Params} [Field K] [NumberField K] (l : Layout G K) (π : Walk.Partition Q) (v : Index K) (h : Ready G p π)
+  (b : Expansion G p) (a : Scale p) :
+  ∀ᵐ (s : ℝ),
+    ¬((l.sampler π).place a v).center s →
+      Nonempty
+        (Outside p ((l.sampler π).fraction v s) ((l.sampler π).fail a v s)
+          (if s < ((l.sampler π).place a v).L then ((l.sampler π).place a v).row (rules a v).chart s
+          else ((l.sampler π).place a v).col (rules a v).chart s))
+RichCircles.Cuts.Arithmetic.Layout.localData {P Q K : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {p : Params} [Field K] [NumberField K] (l : Layout G K) (π : Walk.Partition Q) (v : Index K) (h : Ready G p π)
+  (b : Expansion G p) (a : Scale p) : l.Local π a v
+RichCircles.Cuts.Arithmetic.Pick.portionNum {T : Type} (s : Finset T) (U : ↥s → Prop) :
+  ↑(Pick.portion s U).card = Pick.num U
+RichCircles.Cuts.Arithmetic.Pick.portionSum {T : Type} (s : Finset T) (U : ↥s → Prop) (f : T → ℝ) :
+  ∑ i ∈ Pick.portion s U, f i = ∑ i, f ↑i * bit (U i)
+RichCircles.Cuts.Arithmetic.Pick.subVol {P Q : Type} (E : P → Q → Prop) (s : Finset P) (t : Finset Q) (U : ↥s → Prop)
+  (V : ↥t → Prop) : Pick.e E (Pick.portion s U) (Pick.portion t V) = Pick.vol (Pick.subE E s t) U V
+RichCircles.Cuts.Arithmetic.Pick.subTotal {P Q : Type} (E : P → Q → Prop) (s : Finset P) (t : Finset Q) :
+  Pick.total (Pick.subE E s t) = Pick.e E s t
+RichCircles.Cuts.Arithmetic.Pick.subUpper {P Q : Type} [Fintype P] [Fintype Q] (E : P → Q → Prop) (s : Finset P)
+  (t : Finset Q) : Pick.total (Pick.subE E s t) ≤ Pick.total E
+RichCircles.Cuts.Arithmetic.Pick.size0 (T : Type) [Fintype T] [Nonempty T] : 0 < Pick.size T
+RichCircles.Cuts.Arithmetic.Pick.whole {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] [Nonempty Q] (E : P → Q → Prop)
+  (γ : ℝ) : Pick.score E γ Finset.univ Finset.univ = Pick.excess E / 2 ^ (1 + γ)
+RichCircles.Cuts.Arithmetic.Pick.winner {P Q : Type} [Fintype P] [Fintype Q] {E : P → Q → Prop} [Nonempty P]
+  [Nonempty Q] (h : 0 < Pick.excess E) (γ : ℝ) : ∃ s t, Pick.Winner E γ s t
+RichCircles.Cuts.Arithmetic.Pick.Winner.plus {P Q : Type} [Fintype P] [Fintype Q] {s : Finset P} {t : Finset Q} {γ : ℝ}
+  {E : P → Q → Prop} [Nonempty P] [Nonempty Q] (w : Pick.Winner E γ s t) : 0 < Pick.excess (Pick.subE E s t)
+RichCircles.Cuts.Arithmetic.Pick.Winner.active {P Q : Type} [Fintype P] [Fintype Q] {s : Finset P} {t : Finset Q}
+  {γ : ℝ} {E : P → Q → Prop} [Nonempty P] [Nonempty Q] (w : Pick.Winner E γ s t) : s.Nonempty ∧ t.Nonempty
+RichCircles.Cuts.Arithmetic.Pick.Winner.den {P Q : Type} [Fintype P] [Fintype Q] {s : Finset P} {t : Finset Q} {γ : ℝ}
+  {E : P → Q → Prop} [Nonempty P] [Nonempty Q] (w : Pick.Winner E γ s t) : 0 < Pick.density s t
+RichCircles.Cuts.Arithmetic.Pick.Winner.dominates {P Q : Type} [Fintype P] [Fintype Q] {s : Finset P} {t : Finset Q}
+  {γ : ℝ} {E : P → Q → Prop} [Nonempty P] [Nonempty Q] (w : Pick.Winner E γ s t) (u : Finset P) (v : Finset Q) :
+  Pick.e E u v - ↑v.card ≤ Pick.excess (Pick.subE E s t) * (Pick.density u v / Pick.density s t) ^ (1 + γ)
+RichCircles.Cuts.Arithmetic.Pick.Winner.maximal {P Q : Type} [Fintype P] [Fintype Q] {s : Finset P} {t : Finset Q}
+  {γ : ℝ} {E : P → Q → Prop} [Nonempty P] [Nonempty Q] (w : Pick.Winner E γ s t) (hg : 0 < γ) :
+  Pick.Maximal (Pick.subE E s t) (1 / (Pick.size P * Pick.density s t)) (1 / (Pick.size Q * Pick.density s t)) γ
+RichCircles.Cuts.Arithmetic.Pick.slack0 {γ : ℝ} (hg : 0 < γ) : 0 < Pick.slack γ
+RichCircles.Cuts.Arithmetic.Pick.existsLarge {γ : ℝ} (hg : 0 < γ) : ∃ H, Pick.Large H γ
+RichCircles.Cuts.Arithmetic.Pick.Maximal.halfCross {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : Walk.Graph P Q} {a c γ H : ℝ} (h : Pick.Maximal G.edge a c γ) (hl : Pick.Large H γ)
+  (hd : 1 / G.dQ ≤ Pick.slack γ / 4) (U : P → Prop) (V : Q → Prop) (hs : a * Pick.num U + c * Pick.num V ≤ 1 / 2) :
+  Edge.mass G U V ≤ H / 2 * Edge.cross G U V
+RichCircles.Cuts.Arithmetic.Pick.Maximal.expand {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {p : Params} {a c γ : ℝ} (h : Pick.Maximal G.edge a c γ) (hl : Pick.Large p.H γ)
+  (hd : 1 / G.dQ ≤ min (1 / 32) (Pick.slack γ / 4)) (he : p.η = modulus (Pick.normal γ) γ (1 / G.dQ) (2 * p.H * p.τ)) :
+  Expansion G p
+RichCircles.Cuts.Arithmetic.Mesh.key_eq {V : Type} [Fintype V] (i j : V → Bool) : Mesh.key i = Mesh.key j ↔ i = j
+RichCircles.Cuts.Arithmetic.Mesh.count1 (D : ℝ) : 1 ≤ Mesh.count D
+RichCircles.Cuts.Arithmetic.Mesh.floorBound {a b D : ℝ} (h : |a - b| ≤ Mesh.factor * D) : ⌊a⌋ - ⌊b⌋ ∈ Mesh.box D
+RichCircles.Cuts.Arithmetic.Mesh.pos {V : Type} (z : V → ℂ) (t : ℝ) (i j : V) : 0 ≤ Mesh.distAt z t i j
+RichCircles.Cuts.Arithmetic.Mesh.tri {V : Type} (z : V → ℂ) (t : ℝ) (i j k : V) :
+  Mesh.distAt z t i k ≤ Mesh.distAt z t i j + Mesh.distAt z t j k
+RichCircles.Cuts.Arithmetic.Mesh.symm {V : Type} (z : V → ℂ) (t : ℝ) (i j : V) :
+  Mesh.distAt z t i j = Mesh.distAt z t j i
+RichCircles.Cuts.Arithmetic.Mesh.fine {V : Type} [Fintype V] (z : V → ℂ) {t s : ℝ} (l : t + Real.log 800 ≤ s)
+  (h : s ≤ t + Real.log 800 + 1) (ω : Squares.Frame) : Mesh.Fine z t (encoded z s ω)
+RichCircles.Cuts.Arithmetic.Pick.retain {P Q : Type} [Fintype P] [Fintype Q] (z : P → ℂ) (u : Q → ℂ) (k : ℕ)
+  (h : ∀ (q : Q), k ≤ {x | ‖z x - u q‖ = 1}.card) :
+  ∃ E,
+    (∀ (x : P) (q : Q), E x q → ‖z x - u q‖ = 1) ∧ (∀ (q : Q), {x | E x q}.card = k) ∧ Pick.total E = Pick.size Q * ↑k
+RichCircles.Cuts.Arithmetic.Pick.gamma0 {b : ℝ} (hb : 2 < b) : 0 < Pick.gamma b
+RichCircles.Cuts.Arithmetic.Pick.gamma1 {b : ℝ} (hb : 2 < b) : Pick.gamma b ≤ 1
+RichCircles.Cuts.Arithmetic.Pick.Input.pos (X : Pick.Input) : 0 < X.k
+RichCircles.Cuts.Arithmetic.Pick.Input.initial (X : Pick.Input) : 0 < Pick.excess X.E
+RichCircles.Cuts.Arithmetic.Pick.choose (X : Pick.Input) (b : ℝ) : Nonempty (Pick.Choice X b)
+RichCircles.Cuts.Arithmetic.Pick.Choice.injZ {X : Pick.Input} {b : ℝ} (j : Pick.Choice X b) : Function.Injective j.z
+RichCircles.Cuts.Arithmetic.Pick.Choice.injU {X : Pick.Input} {b : ℝ} (j : Pick.Choice X b) : Function.Injective j.u
+RichCircles.Cuts.Arithmetic.Pick.Choice.edge {X : Pick.Input} {b : ℝ} (j : Pick.Choice X b) (x : ↥j.s) (q : ↥j.t) :
+  Pick.subE X.E j.s j.t x q → ‖j.z x - j.u q‖ = 1
+RichCircles.Cuts.Arithmetic.Pick.Choice.realize {X : Pick.Input} {b : ℝ} (j : Pick.Choice X b) (hb : 2 < b) :
+  Nonempty (Reduction.Model (j.graph hb))
+RichCircles.Cuts.Arithmetic.Pick.Choice.upper {X : Pick.Input} {b : ℝ} (j : Pick.Choice X b) (hb : 2 < b) :
+  (j.graph hb).edges ≤ X.m * X.k
+RichCircles.Cuts.Arithmetic.Pick.Choice.maxGraph {X : Pick.Input} {b : ℝ} (j : Pick.Choice X b) (hb : 2 < b) :
+  Pick.Maximal (j.graph hb).edge j.A j.C (Pick.gamma b)
+RichCircles.Cuts.Arithmetic.Layout.normZ {P Q K : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q} [Field K]
+  [NumberField K] (l : Layout G K) (v : NumberField.InfinitePlace K) (x : P) (q : Q) :
+  ‖l.Z' v (Sum.inl x) - l.Z' v (Sum.inr q)‖ = v (l.z x - l.u q)
+RichCircles.Cuts.Arithmetic.Layout.prodD {P Q K : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q} [Field K]
+  [NumberField K] (l : Layout G K) (v : NumberField.InfinitePlace K) (t : ℝ) {x : P} {q : Q} (h : G.edge x q) :
+  Mesh.distAt (l.Z' v) t (Sum.inl x) (Sum.inr q) * Mesh.distAt (l.U' v) (-t) (Sum.inl x) (Sum.inr q) = 1
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.ce {P Q : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q} {x : P} {q : Q}
+  (h : G.edge x q) (i : Q) : G.edge x (Layout.ChartsAt.centerOf h i)
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.pe {P Q : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q} {x : P} {q : Q}
+  (h : G.edge x q) (i : Q) (y : P) : G.edge (Layout.ChartsAt.pointOf h i y) (Layout.ChartsAt.centerOf h i)
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.near {V : Type} [Fintype V] {i : GridPatterns.PartitionBits V}
+  {F : V → Prop} {y : V} (hy : Mesh.key (i y) ∈ Layout.ChartsAt.region i F) : ∃ z, F z ∧ i y = i z
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.atLo {V : Type} [Fintype V] {z : V → ℂ} {t D : ℝ}
+  {i : GridPatterns.PartitionBits V} (a : Mesh.Fine z t i) (y x : V)
+  (hh : Mesh.key (i y) ∈ Layout.ChartsAt.region i fun b => 1 ≤ Mesh.distAt z t b x ∧ Mesh.distAt z t b x ≤ D) :
+  1 / 2 ≤ Mesh.distAt z t y x
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.atHi {V : Type} [Fintype V] {z : V → ℂ} {t : ℝ}
+  {i : GridPatterns.PartitionBits V} (a : Mesh.Fine z t i) (y x : V) (D : ℝ)
+  (hh : Mesh.key (i y) ∈ Layout.ChartsAt.region i fun b => Mesh.distAt z t b x ≤ D) : Mesh.distAt z t y x ≤ D + 1
+RichCircles.Cuts.Arithmetic.Pick.factor0 (b : ℝ) : 0 < Pick.factor b
+RichCircles.Cuts.Arithmetic.Pick.densityPower {b : ℝ} (hb : 2 < b) {k T : ℝ} (hk : 0 < k) (ht : 0 < T)
+  (h : k ^ 2 * (T ^ Pick.gamma b) ^ 2 ≤ 128 * k ^ b * T) : Pick.factor b ≤ k * (T ^ Pick.gamma b) ^ 2
+RichCircles.Cuts.Arithmetic.Pick.Choice.lower {b : ℝ} {X : Pick.Input} (j : Pick.Choice X b) (hb : 2 < b) :
+  X.m * X.k * j.T ^ Pick.gamma b * j.T ≤ 8 * j.L
+RichCircles.Cuts.Arithmetic.Pick.Choice.upperL {b : ℝ} {X : Pick.Input} (j : Pick.Choice X b) (hb : 2 < b) :
+  j.L ^ 2 ≤ 2 * X.m * X.N ^ 2 * j.T ^ 3
+RichCircles.Cuts.Arithmetic.Pick.Choice.sizePower {b : ℝ} {X : Pick.Input} (j : Pick.Choice X b) (hb : 2 < b)
+  (e : X.many b) : Pick.factor b ≤ X.k * (j.T ^ Pick.gamma b) ^ 2
+RichCircles.Cuts.Arithmetic.Pick.Choice.qbound {b : ℝ} {X : Pick.Input} (j : Pick.Choice X b) (hb : 2 < b)
+  (e : X.many b) : Pick.factor b * X.k ≤ 64 * (j.graph hb).dQ ^ 2
+RichCircles.Cuts.Arithmetic.Pick.posPower {δ : ℝ} (hd : 0 < δ) : 0 < Pick.power δ
+RichCircles.Cuts.Arithmetic.Pick.state {P Q : Type} [Fintype P] [Fintype Q] (G : Walk.Graph P Q) (δ : ℝ) :
+  2 ^ G.exponent δ = (G.K + 1) ^ Pick.power δ
+RichCircles.Cuts.Arithmetic.Pick.Choice.ratio {b : ℝ} {X : Pick.Input} (j : Pick.Choice X b) (hb : 2 < b)
+  (u : 1 ≤ (j.graph hb).dQ) : X.m / X.N ≤ (j.graph hb).dP
+RichCircles.Cuts.Arithmetic.Pick.Choice.pointBound {b : ℝ} {X : Pick.Input} (j : Pick.Choice X b) (hb : 2 < b)
+  (e : X.many b) (u : 1 ≤ (j.graph hb).dQ) : X.N / X.k ^ b ≤ (j.graph hb).dP
+RichCircles.Cuts.Arithmetic.Pick.Choice.Kbound {b : ℝ} {X : Pick.Input} (j : Pick.Choice X b) (hb : 2 < b)
+  (e : X.many b) (u : 1 ≤ (j.graph hb).dQ) : (j.graph hb).K + 1 ≤ X.k ^ (b + 3)
+RichCircles.Cuts.Arithmetic.Pick.Choice.partitionRate {b δ : ℝ} {X : Pick.Input} (j : Pick.Choice X b) (hb : 2 < b)
+  (hd : 0 < δ) (e : X.many b) (u : 1 ≤ (j.graph hb).dQ) (hk : 2 / δ ≤ X.k)
+  (hN : X.k ^ ((b + 3) * Pick.power δ + b + 1) ≤ X.N) : 2 ^ (j.graph hb).exponent δ / (j.graph hb).dP ≤ δ / 2
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.comp {P Q : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q} {x : P}
+  {q : Q} (π : Walk.Partition Q) (h : G.edge x q) (t : GridPatterns.PartitionBits (P ⊕ Q)) (i : Q) :
+  ∑ j ∈ Layout.ChartsAt.ids P Q,
+      (Cuts.cell (toMass (G.group π (x, q))) (fun b => Mesh.key (t (Sum.inr (Layout.ChartsAt.centerOf h b)))) j -
+          Cuts.cell (toMass (G.points (Layout.ChartsAt.centerOf h i)))
+            (fun y => Mesh.key (t (Sum.inl (Layout.ChartsAt.pointOf h i y)))) j) ^
+        2 =
+    Layout.lossAt G π t (x, q) (Layout.ChartsAt.centerOf h i)
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.noId {P Q : Type} [Fintype P] [Fintype Q] {X : Type} (s : Mass X)
+  (u : X → P ⊕ Q → Bool) (j : ℕ) (hj : j ∉ Layout.ChartsAt.ids P Q) : Cuts.cell s (fun x => Mesh.key (u x)) j = 0
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.regionCover {V : Type} [Fintype V] {t : ℝ} {z : V → ℂ}
+  {i : GridPatterns.PartitionBits V} (a : Mesh.Fine z t i) (x : V) (F : V → Prop) (D : ℝ)
+  (u : ∀ (y : V), F y → Mesh.distAt z t y x ≤ D) : ↑(Layout.ChartsAt.region i F).card ≤ Mesh.count D
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.cost {P Q K : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q} [Field K]
+  [NumberField K] {l : Layout G K} {v : NumberField.InfinitePlace K} {m M : ℝ}
+  {r c : GridPatterns.PartitionBits (P ⊕ Q)} {x : P} {q : Q} (π : Walk.Partition Q) (d : l.ChartsAt v m M r c)
+  (h : G.edge x q) :
+  (Layout.ChartsAt.sample π d h).cost =
+    (G.group π (x, q)).E fun i => Layout.lossAt G π r (x, q) i + Layout.lossAt G π c (x, q) i
+RichCircles.Cuts.Arithmetic.Pick.Run.right {b : ℝ} (r : Pick.Run b) :
+  Filter.Tendsto (fun n => (r.G n).dQ) Filter.atTop Filter.atTop
+RichCircles.Cuts.Arithmetic.Pick.Run.fixed {b : ℝ} (r : Pick.Run b) {δ : ℝ} (hd : 0 < δ) (hu : δ ≤ 1 / 64) :
+  ∀ᶠ (n : ℕ) in Filter.atTop, Pick.Accurate (r.G n) (Pick.gamma b) δ
+RichCircles.Cuts.Arithmetic.Pick.ramp {D : ℕ → ℕ → Prop} (h : ∀ (i : ℕ), ∀ᶠ (n : ℕ) in Filter.atTop, D n i) :
+  ∃ offset f, Filter.Tendsto f Filter.atTop Filter.atTop ∧ ∀ (n : ℕ), D (n + offset) (f n)
+RichCircles.Cuts.Arithmetic.Pick.tol0 (i : ℕ) : 0 < Pick.tol i
+RichCircles.Cuts.Arithmetic.Pick.tol64 (i : ℕ) : Pick.tol i ≤ 1 / 64
+RichCircles.Cuts.Arithmetic.Pick.tolLimit : Filter.Tendsto Pick.tol Filter.atTop (nhds 0)
+RichCircles.Cuts.Arithmetic.Pick.Run.accuracy {b : ℝ} (r : Pick.Run b) :
+  ∃ off δ, Filter.Tendsto δ Filter.atTop (nhds 0) ∧ ∀ (n : ℕ), Pick.Accurate (r.G (n + off)) (Pick.gamma b) (δ n)
+RichCircles.Cuts.Arithmetic.Layout.incE {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q)
+  (f : Layout.Inc G → ℝ) (g : P × Q → ℝ) (h : ∀ (e : Layout.Inc G), f e = g ↑e) : (Layout.incMass G).E f = G.inc.E g
+RichCircles.Cuts.Arithmetic.Layout.incUnit {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : Walk.Graph P Q) :
+  (Layout.incMass G).total = 1
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.annulus {P Q K : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q}
+  [Field K] [NumberField K] {v : NumberField.InfinitePlace K} {m M : ℝ} (l : Layout G K) {x : P} {q : Q}
+  (h : G.edge x q) (hd : Layout.ChartsAt.dev l v m (x, q) ≤ 8 * M) :
+  (1 ≤ Mesh.distAt (l.Z' v) (m + 8 * M) (Sum.inr q) (Sum.inl x) ∧
+      Mesh.distAt (l.Z' v) (m + 8 * M) (Sum.inr q) (Sum.inl x) ≤ Layout.diameterCap M) ∧
+    Mesh.distAt (l.U' v) (-(m + 8 * M)) (Sum.inr q) (Sum.inl x) ≤ 1
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.regionMem {V : Type} [Fintype V] (a : GridPatterns.PartitionBits V)
+  (F : V → Prop) (y : V) (h : F y) : Mesh.key (a y) ∈ Layout.ChartsAt.region a F
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.mean {P Q K : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : Walk.Graph P Q} [Field K] [NumberField K] {l : Layout G K} {v : NumberField.InfinitePlace K} {m M : ℝ}
+  {r c : GridPatterns.PartitionBits (P ⊕ Q)} (π : Walk.Partition Q) (d : l.ChartsAt v m M r c) :
+  ((Layout.incMass G).E fun e => (Layout.ChartsAt.band π d e).mean) = G.inc.E (Layout.ChartsAt.dev l v m)
+RichCircles.Cuts.Arithmetic.Layout.ChartsAt.meanCost {P Q K : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : Walk.Graph P Q} [Field K] [NumberField K] {l : Layout G K} {v : NumberField.InfinitePlace K} {m M : ℝ}
+  {r c : GridPatterns.PartitionBits (P ⊕ Q)} (π : Walk.Partition Q) (d : l.ChartsAt v m M r c) :
+  ((Layout.incMass G).E fun e => (Layout.ChartsAt.band π d e).cost) = GridPatterns.gap G π r + GridPatterns.gap G π c
+RichCircles.Cuts.Arithmetic.levelFloor {T Ω : Type} [Fintype T] [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+  (a : Ω → T) (g : T → ℝ) (b : ℝ) (hu : ((GridPatterns.law μ a).push Subtype.val).total = 1)
+  (h : ∀ (ω : Ω), b ≤ g (a ω)) : b ≤ ((GridPatterns.law μ a).push Subtype.val).E g
+RichCircles.Cuts.Arithmetic.minPattern {K V : Type} [Fintype V] [Field K] [NumberField K]
+  (v : NumberField.InfinitePlace K) (z : V → K) (g : GridPatterns.PartitionBits V → ℝ) (t : ℝ) :
+  ∃ r,
+    Mesh.Fine (⇑v.embedding ∘ z) t r ∧
+      ∀ (s : ℝ), t + Real.log 800 ≤ s → s ≤ t + Real.log 800 + 1 → g r ≤ (patterns (Sum.inl v) z s).E g
+RichCircles.Cuts.Arithmetic.integrate_floor {A L R k : ℝ} {f : ℝ → ℝ} (a : ℝ → ℝ)
+  (hi : MeasureTheory.Integrable f MeasureTheory.volume) (hn : ∀ (s : ℝ), 0 ≤ f s)
+  (eq : ∀ (s : ℝ), L ≤ s → s < R → f s = a s) (h : ∀ (s : ℝ), A ≤ s → s ≤ A + 1 → (L ≤ s ∧ s ≤ R) ∧ k ≤ a s) :
+  k ≤ ∫ (s : ℝ), f s
+RichCircles.Cuts.Arithmetic.Stage.rowEq (m : Stage) (v : NumberField.InfinitePlace m.K) (s : ℝ)
+  (h : (m.localSite v).p.L ≤ s) (k : s < (m.localSite v).p.R) :
+  (m.localSite v).gapR s = m.layout.rowGap m.part (Sum.inl v) s
+RichCircles.Cuts.Arithmetic.Stage.colEq (m : Stage) (v : NumberField.InfinitePlace m.K) (s : ℝ)
+  (h : (m.localSite v).p.L ≤ s) (k : s < (m.localSite v).p.R) :
+  (m.localSite v).gapC s = m.layout.colGap m.part (Sum.inl v) s
+RichCircles.Cuts.Arithmetic.Stage.chooseBands (m : Stage) (v : NumberField.InfinitePlace m.K) {M : ℝ} (hm : 0 < M)
+  (hp : room M ≤ Real.log (1 / m.par.τ)) :
+  ∃ r c,
+    m.layout.ChartsAt v (m.med v) M r c ∧
+      GridPatterns.gap m.G m.part r + GridPatterns.gap m.G m.part c ≤ (m.localSite v).energy
+RichCircles.Cuts.Arithmetic.Pick.Input.countRight (X : Pick.Input) (h : X.sameDegree) : X.m ≤ 2 * X.N ^ 2
+RichCircles.Cuts.Arithmetic.Pick.step0 (n : ℕ) : 0 < Pick.step n
+RichCircles.Cuts.Arithmetic.Pick.step1 (n : ℕ) : 1 ≤ Pick.step n
+RichCircles.Cuts.Arithmetic.Pick.original {s t : Finset ℂ} {k n : ℕ} {b : ℝ} (hk : 2 ≤ k)
+  (hr : ↑k ≤ ↑s.card ^ (1 / Pick.step n)) (rich : ∀ q ∈ t, Rich s k q)
+  (bad : Pick.step n * ↑s.card ^ 2 < ↑t.card * ↑k ^ b) : ∃ X, Pick.Violation X b n
+RichCircles.Cuts.Arithmetic.inf_eq {K : Type} [Field K] [NumberField K] (S : Finset (NumberField.FinitePlace K))
+  (f : NumberField.InfinitePlace K → ℝ) : (infLaw K).E f = (weights S).E (Sum.elim f fun x => 0)
+RichCircles.Cuts.Arithmetic.infUnit {K : Type} [Field K] [NumberField K] : (infLaw K).total = 1
+RichCircles.Cuts.Arithmetic.inf_le {K : Type} [Field K] [NumberField K] (S : Finset (NumberField.FinitePlace K))
+  (f : Index K → ℝ) (h : ∀ (v : Index K), 0 ≤ f v) : ((infLaw K).E fun v => f (Sum.inl v)) ≤ (weights S).E f
+RichCircles.Cuts.Arithmetic.Stage.bands (m : Stage) {M : ℝ} (hm : 0 < M) (hp : room M ≤ Real.log (1 / m.par.τ)) :
+  Nonempty (Bands m.input.sys (Mesh.count (Layout.diameterCap M)) M)
+RichCircles.Cuts.Arithmetic.Pick.Accurate.scale {P Q : Type} [Fintype P] [Fintype Q] {G : Walk.Graph P Q} {δ H γ : ℝ}
+  (a : Pick.Accurate G γ δ) (l : Pick.Large H γ) : Scale (a.param l)
+RichCircles.Cuts.Arithmetic.Pick.Accurate.existsReady {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : Walk.Graph P Q} {δ H γ : ℝ} (a : Pick.Accurate G γ δ) (l : Pick.Large H γ) : ∃ π, Ready G (a.param l) π
+RichCircles.Cuts.Arithmetic.Pick.bandLimit (s : ℕ → Stage)
+  (h : Filter.Tendsto (fun n => (s n).par.τ) Filter.atTop (nhds 0)) (M : ℝ) (hm : 0 < M) :
+  ∃ k, ∀ᶠ (n : ℕ) in Filter.atTop, Nonempty (Bands (s n).input.sys k M)
+RichCircles.Cuts.Arithmetic.Pick.Run.models {b : ℝ} (r : Pick.Run b) : Nonempty r.Models
+RichCircles.Cuts.Arithmetic.Reduction.Model.inactive {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : Walk.Graph P Q} (M : Reduction.Model G) (v : NumberField.FinitePlace M.K) (h : v ∉ M.primes) (s : ℝ) :
+  M.f (Sum.inr v) s = 0
+RichCircles.Cuts.Arithmetic.Reduction.Model.integrals {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : Walk.Graph P Q} (M : Reduction.Model G) (v : Index M.K) :
+  MeasureTheory.Integrable (M.f v) MeasureTheory.volume ∧
+    MeasureTheory.Integrable (fun s => M.f v s ^ 2) MeasureTheory.volume
+RichCircles.Cuts.Arithmetic.Pick.Accurate.sameS {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {γ δ H α β : ℝ} (a : Pick.Accurate G γ δ) (l : Pick.Large H γ) (h : Pick.Maximal G.edge α β γ)
+  (M : Reduction.Model G) : (a.stage l h M).input.S = M.S
+RichCircles.Cuts.Arithmetic.Pick.Accurate.sameF {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  {γ δ H α β : ℝ} (a : Pick.Accurate G γ δ) (l : Pick.Large H γ) (h : Pick.Maximal G.edge α β γ)
+  (M : Reduction.Model G) : (a.stage l h M).input.F = M.F
+RichCircles.Cuts.Arithmetic.Pick.Run.separated {b : ℝ} (r : Pick.Run b) : ∃ Y, ∀ (n : ℕ), (Y n).separated
+RichCircles.Cuts.Arithmetic.Pick.Run.assertionA {b : ℝ} (r : Pick.Run b) (M : r.Models) :
+  Filter.Tendsto (fun n => (M n).S) Filter.atTop Filter.atTop ∧
+    Filter.Tendsto (fun n => (M n).F / (M n).S) Filter.atTop (nhds 0)
+RichCircles.Cuts.Arithmetic.Pick.Run.uniform {b : ℝ} (r : Pick.Run b) (M : r.Models) :
+  ∃ off d H,
+    ∃ (ha : ∀ (n : ℕ), Pick.Accurate (r.G (n + off)) (Pick.gamma b) (d n)) (l : Pick.Large H (Pick.gamma b)),
+      Filter.Tendsto d Filter.atTop (nhds 0) ∧
+        let s := r.steps M ha l;
+        ∀ (ε : ℝ),
+          0 < ε →
+            ∀ᶠ (n : ℕ) in Filter.atTop,
+              ∀ (t : Index (s n).K → ℝ),
+                (∀ (v : Index (s n).input.K), ((s n).input.sys.atV v).p.center (t v)) →
+                  ((1 / 2 * (s n).input.sys.weight.E fun v => ((s n).input.sys.atV v).gap (t v)) +
+                      (s n).input.sys.weight.E fun v => ((s n).input.sys.atV v).p.gain (t v)) ≤
+                    ε * (s n).input.S
+RichCircles.Cuts.Arithmetic.Pick.stepLimit : Filter.Tendsto Pick.step Filter.atTop Filter.atTop
+RichCircles.Cuts.Arithmetic.Pick.Violation.growth {b : ℝ} {Y : Pick.Input} {n : ℕ} (h : Pick.Violation Y b n) :
+  Pick.step n < 2 * Y.k ^ b
+RichCircles.Cuts.Arithmetic.Pick.Violation.many {b : ℝ} {Y : Pick.Input} {n : ℕ} (h : Pick.Violation Y b n) : Y.many b
+RichCircles.Cuts.Arithmetic.Pick.grow {b : ℝ} (hb : 2 < b) {X : ℕ → Pick.Input}
+  (h : ∀ (n : ℕ), Pick.Violation (X n) b n) : Filter.Tendsto (fun n => (X n).k) Filter.atTop Filter.atTop
+RichCircles.Cuts.Arithmetic.Pick.counterexamples (bad : ¬RichCircleBound) :
+  ∃ b X, 2 < b ∧ ∀ (n : ℕ), Pick.Violation (X n) b n
+RichCircles.Cuts.Arithmetic.Pick.assertionA_of_failure (bad : ¬RichCircleBound) :
+  ∃ b r,
+    (∀ (n : ℕ), Pick.Violation (r.X n) b n) ∧
+      (∃ M, ∀ (n : ℕ), (M n).separated) ∧
+        ∀ (M : r.Models),
+          Filter.Tendsto (fun n => (M n).S) Filter.atTop Filter.atTop ∧
+            Filter.Tendsto (fun n => (M n).F / (M n).S) Filter.atTop (nhds 0)
+RichCircles.Cuts.Arithmetic.Reduction.Model.level {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] {G : Walk.Graph P Q}
+  (M : Reduction.Model G) (d : Index M.K → ℝ) (hd : ∀ (v : Index M.K), 0 < d v) (v : Index M.K) (s : ℝ) :
+  M.scaled d v s = M.f v (d v * s)
+RichCircles.Cuts.Arithmetic.Reduction.Model.weighted {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : Walk.Graph P Q} (M : Reduction.Model G) (d : Index M.K → ℝ) (hd : ∀ (v : Index M.K), 0 < d v) (g : ℝ → ℝ) :
+  ((weights M.primes).E fun v => d v * ∫ (s : ℝ), g (M.scaled d v s)) =
+    (weights M.primes).E fun v => ∫ (s : ℝ), g (M.f v s)
+RichCircles.Cuts.Arithmetic.Reduction.Model.bothIntegrals {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : Walk.Graph P Q} (M : Reduction.Model G) (d : Index M.K → ℝ) (hd : ∀ (v : Index M.K), 0 < d v) :
+  ((weights M.primes).E fun v => d v * ∫ (s : ℝ), M.scaled d v s) = M.S ∧
+    ((weights M.primes).E fun v => d v * ∫ (s : ℝ), M.scaled d v s ^ 2) = M.F
+'RichCircles.Cuts.Arithmetic.Edge.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.rect_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.massEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.crossEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.compl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Expansion.agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.specialise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.gensFin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.realizeBoth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.penalty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.avP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.code_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.starMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.fail0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.oriented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.marking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.leftE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.rightE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.parE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.bitAnd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.parHit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.correctness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.gridOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.agreeOrd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.actualBoth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.avgFailure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.avgDouble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.num0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.numFull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.numNeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.totalEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.totalG' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.volG' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Maximal.range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Maximal.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Maximal.delP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Maximal.delQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.pairBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.mpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.cpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.invert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.costQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Maximal.deleted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Maximal.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Maximal.smallBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Edge.miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.marginals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.markLevel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.tailLevel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.localData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.portionNum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.portionSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.subVol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.subTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.subUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.size0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.winner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Winner.plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Winner.active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Winner.den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Winner.dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Winner.maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.slack0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.existsLarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Maximal.halfCross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Maximal.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Mesh.key_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Mesh.count1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Mesh.floorBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Mesh.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Mesh.tri' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Mesh.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Mesh.fine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.retain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.gamma0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.gamma1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Input.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Input.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.choose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.injZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.injU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.maxGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.normZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.prodD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.ce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.pe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.atLo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.atHi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.factor0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.densityPower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.upperL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.sizePower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.qbound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.posPower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.pointBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.Kbound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Choice.partitionRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.noId' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.regionCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Run.right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Run.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.ramp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.tol0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.tol64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.tolLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Run.accuracy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.incE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.incUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.annulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.regionMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Layout.ChartsAt.meanCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.levelFloor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.minPattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.integrate_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Stage.rowEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Stage.colEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Stage.chooseBands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Input.countRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.step0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.step1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.inf_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.infUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.inf_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Stage.bands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Accurate.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Accurate.existsReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.bandLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Run.models' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.Model.inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.Model.integrals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Accurate.sameS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Accurate.sameF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Run.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Run.assertionA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Run.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.stepLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Violation.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.Violation.many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.counterexamples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Pick.assertionA_of_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.Model.level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.Model.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Reduction.Model.bothIntegrals' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,345 @@
+Erdős 平面单位距离问题　｜　归档核验记录
+2026 年 12 月 30 日 · 正文 UD-36 · 形式化工程 UD-Lean-v2
+
+本次未证明 U(P) ≤ C n^(5/4)，也未给出反例。
+Lean 4 对无序点对证明了存在统一 A > 0，使
+    U(P) ≤ A n^(4/3 - 1/(2.7 × 10^138))。
+纸面候选的指数为 4/3 - 10^(-36)。这条更强的论证没有经过全文形式化。
+四指数草稿与浮点试验未被用作证明。
+
+核验范围
+  · 预先编译的 Mathlib 等外部依赖，增量编译的本地 Lean 模块。
+  · 最终运行使用 bash utilities/verify.sh final。该环境的脚本原件见 archive/utilities/。
+  · 57 条定量、1 条定性入口公理报告。244 个本地模块，5809 个声明重放成功。
+  · 八份辅助检查与一次环境诊断另行运行。520 条公理输出涉及 506 个不同的声明名。
+    批次之间有重叠，不能相加。所列公理未超出 propext、Classical.choice 和 Quot.sound。
+  · 114 项有限算术检查。两种算法分别验证六个多项式，并分别求得同一精确能量。
+    这些运算不能代替检查将几何命题归约到所输入算式的纸面推理。
+  · 前两次收尾重放都在内核给出结果前以状态 143 中断，未视为成功。下列主日志来自完整重试。
+    早先已完成的 v2 核验以及这次重试的两个入口、版本与重放输出逐字节一致。
+  · 附带的离线核对程序只重算算术及比对文件与已有日志。独立执行 Lean 请见 REPRODUCE.md。
+
+===== 核验进程时间及状态 · reports/final/verify-times.txt =====
+Start 2026-12-30 19:26:29 UTC
+End 2026-12-30 19:40:38 UTC
+Exit status 0
+
+===== Lean 版本 · reports/final/version.txt =====
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+
+===== 最终重试的完整 Lean 输出 · reports/final/full.log =====
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+rich_unit_circles (P : Finset ℂ) (k : ℕ) (hk : 2 ≤ k) (hr : ↑k ≤ ↑P.card ^ (1 / (6 * (10 ^ 45) ^ 3))) :
+  {q | k ≤ {p ∈ P | dist p q = 1}.card}.Finite ∧
+    ↑{q | k ≤ {p ∈ P | dist p q = 1}.card}.ncard ≤ 4 * (10 ^ 45) ^ 310 * ↑P.card ^ 2 / ↑k ^ (151 / 50)
+unit_distances :
+  ∃ A,
+    0 < A ∧
+      ∀ (P : Finset ℂ),
+        ↑(Finset.filter (Sym2.lift ⟨fun x y => dist x y = 1, ⋯⟩) P.sym2).card ≤
+          A * ↑P.card ^ (4 / 3 - 1 / (2.7 * 10 ^ 138))
+RichCircles.Quant.paper_threshold {n B δ : ℝ} (hn : 1 ≤ n) (hB : 3 < B) (hb : B ≤ 6) (hd : 0 < δ) (hs : δ < 1 / B)
+  (h : 2 ≤ n ^ (δ / 3)) : Choice n B δ δ (richness n δ) (degree n B (richness n δ))
+RichCircles.Quant.explicit_choice {n : ℝ} (hn : 1 ≤ n) (h : 2 ≤ n ^ (rangeStar / 3)) :
+  Choice n expo rangeStar rangeStar (richness n rangeStar) (degree n expo (richness n rangeStar))
+improved_exponent :
+  saving expo rangeStar = rangeStar / 450 ∧
+    rangeStar / 450 = 1 / (2.7 * 10 ^ 138) ∧
+      rangeStar / 450 = 4 / 3 * (rangeStar / 600) ∧ rangeStar / 600 < rangeStar / 450
+RichCircles.Quant.unit_of_appendix (h : FiniteBound expo rangeStar coeffStar) : UnitBound (1 / (2.7 * 10 ^ 138))
+def RichCircles.Quant.IntegratedEstimates : Prop :=
+∀ (X : Cuts.Arithmetic.Pick.Input) (j : Cuts.Arithmetic.Pick.Choice X selector),
+  Candidate X j → ∀ (m : Cuts.Arithmetic.Reduction.Model (MaxGraph.G j)), Nonempty (LabelTests m X.k)
+RichCircles.Quant.integrated_estimates : IntegratedEstimates
+RichCircles.Quant.quantitative_all_centres (P : Finset ℂ) (k : ℕ) (hk : 2 ≤ k) (hr : ↑k ≤ ↑P.card ^ rangeStar) :
+  {q | Rich P k q}.Finite ∧ ↑{q | Rich P k q}.ncard ≤ coeffStar * ↑P.card ^ 2 / ↑k ^ expo
+RichCircles.Quant.unit_distance_explicit :
+  ∃ A, 0 < A ∧ ∀ (P : Finset ℂ), ↑(unitCount P) ≤ A * ↑P.card ^ (4 / 3 - 1 / (2.7 * 10 ^ 138))
+'rich_unit_circles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'unit_distances' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.unit_distance_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'improved_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.paper_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.explicit_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.double_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.rich_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.plane_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.small_rich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.get_candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Candidate.agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Moment.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Moment.absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Moment.clipped_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Vector.three_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Vector.path_budget_of_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Disc.actual_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Disc.central_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.PathBudget.absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.ActualGrid.double_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.ActualGrid.candidate_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.ActualGrid.failures_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.ActualGrid.clipped_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.ActualGrid.clipped_oscillation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.numerical_conclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.usable_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.dimension_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.common_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.sixAnchorsSharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.sixAnchorsContradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.QWin.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tests.sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tests.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tests.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.pool_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.J_far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.J_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Budget.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Budget.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Neg.n1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Neg.n2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Neg.recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.heights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.predicted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.edge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Restore.restored' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.path_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.Tail.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.integrated_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.candidate_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.finite_quantitative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.quantitative_all_centres' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.unit_of_appendix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Quant.unit_distance_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+QuantCheck passed 57 axiom checks.
+theorem k_rich_unit_circles : ∀ (b : ℝ),
+  2 < b →
+    ∃ C δ,
+      0 < C ∧
+        0 < δ ∧
+          ∀ (P : Finset ℂ) (k : ℕ),
+            2 ≤ k →
+              ↑k ≤ ↑P.card ^ δ →
+                {q | k ≤ {x ∈ P | dist x q = 1}.card}.Finite ∧
+                  ↑{q | k ≤ {x ∈ P | dist x q = 1}.card}.ncard ≤ C * ↑P.card ^ 2 / ↑k ^ b :=
+RichCircles.allRichCentres
+'k_rich_unit_circles' depends on axioms: [propext, Classical.choice, Quot.sound]
+PlainCheck passed 1 axiom checks.
+Replaying 5809 declarations in 244 local modules
+Kernel replay succeeded.
+Lean replay and axiom checks passed.
+
+===== 辅助文件检查汇总 · reports/final/extra-checks.log =====
+ActualCheck OK | exit 0 | axiom reports 171 / 171 | Classical.choice, Quot.sound, propext
+Audit OK | exit 0 | axiom reports 96 / 96 | Classical.choice, Quot.sound, propext
+EndCheck OK | exit 0 | axiom reports 121 / 121 | Classical.choice, Quot.sound, propext
+FirstCheck OK | exit 0 | axiom reports 3 / 3 | Classical.choice, Quot.sound, propext
+GridCheck OK | exit 0 | axiom reports 10 / 10 | Classical.choice, Quot.sound, propext
+PlaceCheck OK | exit 0 | axiom reports 77 / 77 | Classical.choice, Quot.sound, propext
+SquareCheck OK | exit 0 | axiom reports 36 / 36 | Classical.choice, Quot.sound, propext
+WalkCheck OK | exit 0 | axiom reports 6 / 6 | Classical.choice, Quot.sound, propext
+TestInit OK | exit 0 | axiom reports 0 / 0 | none
+Supplementary axiom reports: 520 | distinct printed declaration names: 506
+All supplemental reader checks passed. These are separate from the 244-module kernel replay.
+
+===== 原始工程差异与当前工作树核对 · reports/final/source-check.txt =====
+Lean source files: 256 | unique replay modules: 244
+Files outside replay list: ActualCheck.lean, Audit.lean, BatchReplay.lean, EndCheck.lean, FirstCheck.lean, GridCheck.lean, PlaceCheck.lean, PlainCheck.lean, QuantCheck.lean, SquareCheck.lean, TestInit.lean, WalkCheck.lean
+Original source ZIP SHA-256: d81db8733bfd68789effa55f7df01d6cc32437ba8352aeb92b0f803d4aa19def
+Changed upstream .lean files: 23
+Additional diagnostic file outside replay: TestInit.lean
+Full unified diff agrees with change.patch.
+26c37a259d0f6a6b5ab74f4a3d31adf8b003867d3b30143a29c24e2c90418486 modules.txt
+8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205 lean-toolchain
+91ae6d230ab931d6c35d76a008c487c6b9ec7354363af5772b63d8ccea47d8ed lakefile.toml
+bad17aca18c9afcaa79437a261e2447b501ad7402edde50d26dcc62b25e27d95 lake-manifest.json
+2b3fc471ac16fbe62201cbe04c9ef7c658bc929d64ab16807cc49fb4e1d27e2e cache-modules.txt
+a2876bd1958b7c922ebd709b5f5e99a3f08a152b1a2cf2d67402e179a538eca0 check.sh
+Local work tree matches all 256 Lean sources and six configuration/check files byte for byte.
+244 .olean files present. No stale timestamp against source or parsed local imports.
+Timestamp checks supplement the kernel replay. They do not prove binary provenance.
+Joined Markdown exactly matches UD-36.md.
+All three exact arithmetic scripts match their archived working sources.
+Source checks passed.
+
+===== 本地模块及导入关系 · reports/final/module-index.log =====
+Static project import index. No kernel or compiler invoked.
+Explicit Lake roots: 187 | local replay-list closure: 244
+Direct local import edges: 324
+Distinct direct external modules for replay-list files: 39
+QuantCheck transitively imports 242 of 244 local modules.
+Outside its imports but on the replay list: RichCircles, SquareExact
+PlainCheck transitively imports 140 of 244 local modules.
+This index tracks source import statements, not dependencies of individual theorem proofs.
+Index SHA-256: 98843b10cd6bc8e498b5ce60456964fff349d65abf22b318971d37525c7db092
+
+===== 三份精确算术程序输出 · reports/final/arithmetic.log =====
+§2 选图  11 项通过
+§3 网格与窗口  21 项通过
+§4–6 路径和编码  7 项通过
+§4–6 甲  20 项通过
+§4–6 乙  20 项通过
+§7 无穷处  4 项通过
+§8 有序三元组  6 项通过
+§9 分布  11 项通过
+§10 势差和截断  7 项通过
+§11–13 代数和分割  7 项通过
+合计 114 项通过。仅核对上述算术。
+Exact Dirichlet sum 323051315641/11812500000 <= 27.4
+20 delta = 0   degrees, leaves, depth (32, 10, 9, 6)
+20 delta = 5   degrees, leaves, depth (32, 10, 8, 5)
+20 delta = 11   degrees, leaves, depth (32, 10, 11, 6)
+20 delta = 20   degrees, leaves, depth (32, 10, 7, 4)
+Upper bound, sign -1  degrees, leaves, depth (8, 4, 1, 0)
+Upper bound, sign 1  degrees, leaves, depth (8, 4, 5, 4)
+All certificates passed.
+Integral via -phi Lap(phi) 323051315641/11812500000
+All transformed coefficients strictly positive [23232, 23232, 23232, 23232, 23232, 23232]
+
+===== 排版检查 · reports/final/typeset.log =====
+Python 3.12.3 | typst 0.15.2 | PyMuPDF 1.25.5
+Manuscript body SHA-256 9415f04c24b71c58fa221ef39dd619fdddab37e26467797a6cc32a453cc56198
+Typst source SHA-256 0d1db11b9fa99d1402b32d855f9e6ac8d88898d3b7434960f8fc700f53f8d6b3
+Body copied unchanged from UD-36.typ after stylesheet.
+Typst warnings: 0
+Base pages: 20 | Archived pages: 22
+Matching inner text blocks (headers/footers removed): 20 / 20
+Display equations from UD-36: 158
+PDF outline entries: 56
+No replacement characters, unresolved tag placeholders or margin overflows detected.
+PDF SHA-256 4b36d1c8cc2538e35799136b56bcd9464046fb79370cc8228f77ac1b651a92f6
+
+===== 从分章源重建正文 · reports/final/body-reproduction.log =====
+Recreate UD-36 Markdown and Typst from baseNext (direct typeset.py run)
+pandoc 3.9
+158 display formulas 0 unparsed tags /dev/shm/ud-reprod.Ud7HKUYr/UD-36.typ
+pages 20 pdf 979294
+Identical UD-36.md
+Identical UD-36.typ
+UD-36 rebuilt page text and raster samples at 72 dpi matched on all 20 pages.
+
+===== 复现正文和整合 PDF 的版面、文字、书签及渲染 · reports/final/pdf-reproduction.log =====
+pandoc 3.9
+Python 3.12.3 | typst 0.15.2 | PyMuPDF 1.25.5
+Identical source: proof36/UD-36.md SHA-256 9c031c51e84ae1aea7dcfc55ac1b085b8a0a5196bb9b4f4093e2ce07b33291bf
+Identical source: proof36/UD-36.typ SHA-256 0541abd0a1ea59937124849591543d245b196b924fe4fd64e7a7b2cdff09f50b
+proof36/UD-36.pdf 20/20 page boxes, text and RGB rasterizations match at 72 dpi. Bookmarks match.
+Identical source: manuscript/UD-Final.typ SHA-256 0d1db11b9fa99d1402b32d855f9e6ac8d88898d3b7434960f8fc700f53f8d6b3
+manuscript/UD-Final.pdf 22/22 page boxes, text and RGB rasterizations match at 72 dpi. Bookmarks match.
+Typesetting comparison passed. This checks reproduction, not mathematical correctness.
+
+===== 既有四个压缩包的内容比对 · reports/final/snapshot-check.txt =====
+UD-Lean-v1.zip SHA-256 b32ab50cd25ba96c44cb4af54145a8664f04da39210df17c75b445bd72ee7709
+archive/UD-Lean-v1 matches all 275 files byte for byte.
+UD-Lean-v2.zip SHA-256 68b0e4eccc33e70c985c3973ea47fdaafc7818cd25eb00e419e2347718b5817c
+lean/UD-Lean-v2 matches all 275 files byte for byte.
+UD-36.zip SHA-256 389a188afbe1973a3bac6d65f2443bf3056e52244a3bd10a3241bc9df01d064c
+proof36 matches all 9 files byte for byte.
+UD-52.zip SHA-256 a04d8abe4dfdd18aecc31e0dcafc7fae933b539f25ee34b4133069d2f417359f
+archive/proof52 matches all 7 files byte for byte.
+All four earlier file sets preserved.
+
+===== 存档前工作目录核对 · reports/final/working-files.txt =====
+docs 6 files preserved byte for byte in archive/docs 
+paper 11 files preserved byte for byte in archive/paper 
+baseT 11 files preserved byte for byte in archive/baseT 
+baseNext 11 files preserved byte for byte in baseNext 
+lean/UD-Lean-v1 275 files preserved byte for byte in archive/UD-Lean-v1 
+lean/UD-Lean-v2 275 files preserved byte for byte in lean/UD-Lean-v2 
+proof36 9 files preserved byte for byte in proof36 
+proof52 9 files preserved byte for byte in archive/proof52 (including two early files saved under archive/build/early-typeset)
+reports/v1 6 files preserved byte for byte in archive/UD-Lean-v1/reports 
+reports/v2 6 files preserved byte for byte in lean/UD-Lean-v2/reports 
+All 36 original project utility sources preserved in utilities/ or archive/utilities/.
+Excludes downloaded tool binaries, release metadata, render previews, text extractions and generated caches.
+
+===== 离线检查输出 · 生成根清单之前 · reports/final/offline-check.log =====
+SHA256 OK lean/UD-Lean-v2 274 files
+SHA256 OK proof36 8 files
+SHA256 OK archive/proof52 6 files
+SHA256 OK archive/UD-Lean-v1 274 files
+Lean source files: 256 | unique replay modules: 244
+Files outside replay list: ActualCheck.lean, Audit.lean, BatchReplay.lean, EndCheck.lean, FirstCheck.lean, GridCheck.lean, PlaceCheck.lean, PlainCheck.lean, QuantCheck.lean, SquareCheck.lean, TestInit.lean, WalkCheck.lean
+Original source ZIP SHA-256: d81db8733bfd68789effa55f7df01d6cc32437ba8352aeb92b0f803d4aa19def
+Changed upstream .lean files: 23
+Additional diagnostic file outside replay: TestInit.lean
+Full unified diff agrees with change.patch.
+26c37a259d0f6a6b5ab74f4a3d31adf8b003867d3b30143a29c24e2c90418486 modules.txt
+8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205 lean-toolchain
+91ae6d230ab931d6c35d76a008c487c6b9ec7354363af5772b63d8ccea47d8ed lakefile.toml
+bad17aca18c9afcaa79437a261e2447b501ad7402edde50d26dcc62b25e27d95 lake-manifest.json
+2b3fc471ac16fbe62201cbe04c9ef7c658bc929d64ab16807cc49fb4e1d27e2e cache-modules.txt
+a2876bd1958b7c922ebd709b5f5e99a3f08a152b1a2cf2d67402e179a538eca0 check.sh
+Joined Markdown exactly matches UD-36.md.
+All three exact arithmetic scripts match their archived working sources.
+Source checks passed.
+Static project import index. No kernel or compiler invoked.
+Explicit Lake roots: 187 | local replay-list closure: 244
+Direct local import edges: 324
+Distinct direct external modules for replay-list files: 39
+QuantCheck transitively imports 242 of 244 local modules.
+Outside its imports but on the replay list: RichCircles, SquareExact
+PlainCheck transitively imports 140 of 244 local modules.
+This index tracks source import statements, not dependencies of individual theorem proofs.
+Index SHA-256: 98843b10cd6bc8e498b5ce60456964fff349d65abf22b318971d37525c7db092
+Exponent arithmetic OK; Lean saving / baseline saving = 125000000000
+QuantCheck saved axiom reports OK: 57
+PlainCheck saved axiom reports OK: 1
+Recorded supplemental checks OK: 520 axiom reports across eight reader files, plus TestInit.
+Recorded Lean outputs match the earlier v2 run. No Lean process was started by this program.
+Manuscript source assembly OK: 13 sections; 158 display equations in UD-36.
+Running check36.py
+Running cert4.py
+Running cert4ind.py
+§2 选图  11 项通过
+§3 网格与窗口  21 项通过
+§4–6 路径和编码  7 项通过
+§4–6 甲  20 项通过
+§4–6 乙  20 项通过
+§7 无穷处  4 项通过
+§8 有序三元组  6 项通过
+§9 分布  11 项通过
+§10 势差和截断  7 项通过
+§11–13 代数和分割  7 项通过
+合计 114 项通过。仅核对上述算术。
+Exact Dirichlet sum 323051315641/11812500000 <= 27.4
+20 delta = 0   degrees, leaves, depth (32, 10, 9, 6)
+20 delta = 5   degrees, leaves, depth (32, 10, 8, 5)
+20 delta = 11   degrees, leaves, depth (32, 10, 11, 6)
+20 delta = 20   degrees, leaves, depth (32, 10, 7, 4)
+Upper bound, sign -1  degrees, leaves, depth (8, 4, 1, 0)
+Upper bound, sign 1  degrees, leaves, depth (8, 4, 5, 4)
+All certificates passed.
+Integral via -phi Lap(phi) 323051315641/11812500000
+All transformed coefficients strictly positive [23232, 23232, 23232, 23232, 23232, 23232]
+All offline source, report, and arithmetic checks passed.
+To rerun Lean, use bash check.sh in lean/UD-Lean-v2.
+
+===== 中断记录 · archive/build/partial-replay/STATUS.txt =====
+The first closeout replay was interrupted with process status 143 before emitting a kernel result. Only the reader checks completed. This attempt is not counted as a successful replay.
+
+===== 中断记录 · archive/build/partial-replay-2/STATUS.txt =====
+The second closeout run ended with process status 143. No kernel result was emitted. The two reader files were checked. The empty kernel-replay.txt is retained as recorded. This is not a successful replay.
+
+===== 主要文件 SHA-256 =====
+4b36d1c8cc2538e35799136b56bcd9464046fb79370cc8228f77ac1b651a92f6  manuscript/UD-Final.pdf
+0d1db11b9fa99d1402b32d855f9e6ac8d88898d3b7434960f8fc700f53f8d6b3  manuscript/UD-Final.typ
+9c031c51e84ae1aea7dcfc55ac1b085b8a0a5196bb9b4f4093e2ce07b33291bf  proof36/UD-36.md
+cf9b5890d54a5fa94a17072525c283809dae565fcc29199c1426dd532074c501  lean/UD-Lean-v2/SHA256SUMS
+0032a10d9f5f8e4e9dc178dff227481248b7dbc1780893e30b0e726b865a68b5  lean/UD-Lean-v2/QuantCheck.lean
+9bc8c25f2bd4c56a6e367698db4529e2b1f224a7ec3c7759bd64b67145662a51  lean/UD-Lean-v2/QuantComplete.lean
+d40d465c76c65ce461a6edd0afb678bdbc3a2e29036cead6568040146145f9d0  lean/UD-Lean-v2/change.patch
+c76e737f232648b70cd426c3332623d7369cba281e0f21f9ab530f3b81126e0e  reports/final/verify-times.txt
+5e9a25eeb9848082754640e5a8511f22bb8e57550dea00a471bf0ff763af93b7  reports/final/version.txt
+51c03020a916406b1f83c2403e97acd74f73fba9c1130b00e76374fdd2f51292  reports/final/full.log
+1d8272ab1a901fd22df7c0c2babbbca742375fb847a2c32457d500072bc1b61e  reports/final/extra-checks.log
+0f63ec09a577348846dff949d456193519208a6b1568ac516e3ff51e4b6a27bf  reports/final/source-check.txt
+ed9aaa85254774189ef50b83806ba5552975356bad51e1f608d91ff01dca48f0  reports/final/module-index.log
+6e2bc7155cd5fdf64f92e51622d404285eb59f3e98062fb7f00f5bb3eaffd89e  reports/final/arithmetic.log
+7fc37712f64abb23e85e6a26b8bc73a2620368017affcb105ee588669163cbf8  reports/final/typeset.log
+38bdb3574b2e0504646f50faf62f942f7fba48844c575484ac42eab9512fec08  reports/final/body-reproduction.log
+186436d528dda441fe27b7a4934b4dbb410dd4cb3816e7c0cefb9e68a651d72f  reports/final/pdf-reproduction.log
+a0434a6b3edc11fb14cfeea33b76e443d90f42e687a9f2ce4a7e102a97dae086  reports/final/snapshot-check.txt
+dc7136a6ae5aa68a67d905b97c6d7f91fb62be7c9f4bf7a14e5516cf611a8a05  reports/final/working-files.txt
+cab5f49a2bf3076ad326d760e52844a6e0b38a675f1e8a40408eac5157b2deee  reports/final/offline-check.log

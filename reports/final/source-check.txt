@@ -1,0 +1,18 @@
+Lean source files: 256 | unique replay modules: 244
+Files outside replay list: ActualCheck.lean, Audit.lean, BatchReplay.lean, EndCheck.lean, FirstCheck.lean, GridCheck.lean, PlaceCheck.lean, PlainCheck.lean, QuantCheck.lean, SquareCheck.lean, TestInit.lean, WalkCheck.lean
+Original source ZIP SHA-256: d81db8733bfd68789effa55f7df01d6cc32437ba8352aeb92b0f803d4aa19def
+Changed upstream .lean files: 23
+Additional diagnostic file outside replay: TestInit.lean
+Full unified diff agrees with change.patch.
+26c37a259d0f6a6b5ab74f4a3d31adf8b003867d3b30143a29c24e2c90418486 modules.txt
+8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205 lean-toolchain
+91ae6d230ab931d6c35d76a008c487c6b9ec7354363af5772b63d8ccea47d8ed lakefile.toml
+bad17aca18c9afcaa79437a261e2447b501ad7402edde50d26dcc62b25e27d95 lake-manifest.json
+2b3fc471ac16fbe62201cbe04c9ef7c658bc929d64ab16807cc49fb4e1d27e2e cache-modules.txt
+a2876bd1958b7c922ebd709b5f5e99a3f08a152b1a2cf2d67402e179a538eca0 check.sh
+Local work tree matches all 256 Lean sources and six configuration/check files byte for byte.
+244 .olean files present. No stale timestamp against source or parsed local imports.
+Timestamp checks supplement the kernel replay. They do not prove binary provenance.
+Joined Markdown exactly matches UD-36.md.
+All three exact arithmetic scripts match their archived working sources.
+Source checks passed.

@@ -1,0 +1,1 @@
+The first closeout replay was interrupted with process status 143 before emitting a kernel result. Only the reader checks completed. This attempt is not counted as a successful replay.

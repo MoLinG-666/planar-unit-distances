@@ -1,0 +1,791 @@
+def RichCircles.Rich : Finset ℂ → ℕ → ℂ → Prop :=
+fun P k q => k ≤ {p ∈ P | dist p q = 1}.card
+def RichCircles.RichCircleBound : Prop :=
+∀ (b : ℝ),
+  2 < b →
+    ∃ C δ,
+      0 < C ∧
+        0 < δ ∧
+          ∀ (P Q : Finset ℂ) (k : ℕ),
+            2 ≤ k → ↑k ≤ ↑P.card ^ δ → (∀ q ∈ Q, RichCircles.Rich P k q) → ↑Q.card * ↑k ^ b ≤ C * ↑P.card ^ 2
+theorem RichCircles.richCircleBound : RichCircles.RichCircleBound :=
+Classical.byContradiction fun bad =>
+  Exists.casesOn (RichCircles.Cuts.Arithmetic.Pick.assertionA_of_failure bad) fun b h =>
+    Exists.casesOn h fun r h =>
+      And.casesOn h fun left right =>
+        And.casesOn right fun left limits =>
+          Exists.casesOn left fun M h =>
+            RichCircles.Cuts.Arithmetic.Finish.impossible r M (limits M).left (limits M).right
+RichCircles.allRichCentres (b : ℝ) (hb : 2 < b) :
+  ∃ C δ,
+    0 < C ∧
+      0 < δ ∧
+        ∀ (P : Finset ℂ) (k : ℕ),
+          2 ≤ k →
+            ↑k ≤ ↑P.card ^ δ →
+              {q | RichCircles.Rich P k q}.Finite ∧ ↑{q | RichCircles.Rich P k q}.ncard ≤ C * ↑P.card ^ 2 / ↑k ^ b
+'RichCircles.richCircleBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.allRichCentres' depends on axioms: [propext, Classical.choice, Quot.sound]
+RichCircles.Cuts.Arithmetic.Pick.Run.assertionA {b : ℝ} (r : RichCircles.Cuts.Arithmetic.Pick.Run b) (M : r.Models) :
+  Filter.Tendsto (fun n => (M n).S) Filter.atTop Filter.atTop ∧
+    Filter.Tendsto (fun n => (M n).F / (M n).S) Filter.atTop (nhds 0)
+RichCircles.Cuts.Arithmetic.Pick.assertionA_of_failure (bad : ¬RichCircles.RichCircleBound) :
+  ∃ b r,
+    (∀ (n : ℕ), RichCircles.Cuts.Arithmetic.Pick.Violation (r.X n) b n) ∧
+      (∃ M, ∀ (n : ℕ), (M n).separated) ∧
+        ∀ (M : r.Models),
+          Filter.Tendsto (fun n => (M n).S) Filter.atTop Filter.atTop ∧
+            Filter.Tendsto (fun n => (M n).F / (M n).S) Filter.atTop (nhds 0)
+RichCircles.Split.twoForms (b : RichCircles.J → RichCircles.Split.XY) :
+  ∃ x y,
+    (RichCircles.Split.moments b) x = 0 ∧
+      (RichCircles.Split.moments b) y = 0 ∧ ∃ j k, j ≠ k ∧ RichCircles.wedge x y j k ≠ 0
+RichCircles.Split.annihilateChord {b : RichCircles.J → RichCircles.Split.XY} {x : RichCircles.J → ℂ}
+  (hx : (RichCircles.Split.moments b) x = 0) (p : RichCircles.Split.XY) :
+  ∑ j, x j * (2 - RichCircles.Split.side p (b j)) = 0
+RichCircles.Split.ratioSum (x y l : RichCircles.J → ℂ) :
+  ∑ j, ∑ k, RichCircles.wedge x y j k * (l j / l k) =
+    (∑ j, x j * l j) * ∑ k, y k * (l k)⁻¹ - (∑ j, y j * l j) * ∑ k, x k * (l k)⁻¹
+RichCircles.Split.ratioZero {b : RichCircles.J → RichCircles.Split.XY} {x y l : RichCircles.J → ℂ}
+  (hx : (RichCircles.Split.moments b) x = 0) (hy : (RichCircles.Split.moments b) y = 0) (p : RichCircles.Split.XY)
+  (ch : ∀ (j : RichCircles.J), l j + (l j)⁻¹ = 2 - RichCircles.Split.side p (b j)) :
+  ∑ j, ∑ k, RichCircles.wedge x y j k * (l j / l k) = 0
+RichCircles.Split.chordDependence.{u_1, u_2} {K : Type u_1} {I : Type u_2} [Field K] {φ : K →+* ℂ}
+  {u : I → RichCircles.J → K} {p : I → RichCircles.Split.XY} {b : RichCircles.J → RichCircles.Split.XY}
+  (ch : RichCircles.Split.ChordData φ u p b) {v : RichCircles.J → K} (hv : ∀ (j : RichCircles.J), v j ≠ 0) :
+  RichCircles.Dep φ (RichCircles.table u v) RichCircles.offDiag
+RichCircles.Split.boundedMinimal.{u_1, u_2} {K : Type u_1} {I : Type u_2} [Field K] [NumberField K] {φ : K →+* ℂ}
+  {u : I → RichCircles.J → K} {p : I → RichCircles.Split.XY} {b : RichCircles.J → RichCircles.Split.XY}
+  (ch : RichCircles.Split.ChordData φ u p b) {v : RichCircles.J → K} (hv : ∀ (j : RichCircles.J), v j ≠ 0) {H : ℝ}
+  (hn : 0 ≤ H) (ht : ∀ (i : I) (a b : RichCircles.J), RichCircles.h (RichCircles.rect (u i) v a b) ≤ H) :
+  ∃ d, RichCircles.Minimal u v d ∧ ∀ (a b : RichCircles.J), RichCircles.h (d a b) ≤ RichCircles.coeffConstant * (1 + H)
+RichCircles.Split.sixAnchorsOfRelationLaw.{u_1, u_2} {K : Type u_1} {I : Type u_2} [Field K] [NumberField K]
+  {φ : K →+* ℂ} {u : I → RichCircles.J → K} {p : I → RichCircles.Split.XY} {b : RichCircles.J → RichCircles.Split.XY}
+  {H : ℝ} (ref : I) (ch : RichCircles.Split.ChordData φ u p b) (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (hn : 0 ≤ H) (ht : ∀ (i : I) (a b : RichCircles.J), RichCircles.h (RichCircles.rect (u i) (u ref) a b) ≤ H)
+  (law : RichCircles.RelationLaw u) :
+  ∃ i j, RichCircles.h (u i j) ≤ Real.log 6 + 6 * (RichCircles.coeffConstant * (1 + H) + H)
+RichCircles.Split.degreeChord (b : RichCircles.Split.XY) : MvPolynomial.totalDegree (RichCircles.Split.chordPoly b) ≤ 2
+RichCircles.Split.degreeDisc (b : RichCircles.Split.XY) : MvPolynomial.totalDegree (RichCircles.Split.disc b) ≤ 4
+RichCircles.Split.discNonzero (b : RichCircles.Split.XY) : RichCircles.Split.disc b ≠ 0
+RichCircles.Split.evalChord (p b : RichCircles.Split.XY) :
+  (RichCircles.Split.atPoint p) (RichCircles.Split.chordPoly b) = 2 - RichCircles.Split.side p b
+RichCircles.Split.evalDiscZero.{u_1, u_2} {K : Type u_1} {I : Type u_2} [Field K] {φ : K →+* ℂ}
+  {u : I → RichCircles.J → K} {p : I → RichCircles.Split.XY} {b : RichCircles.J → RichCircles.Split.XY}
+  (ch : RichCircles.Split.ChordData φ u p b) (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0) (i : I) (j : RichCircles.J)
+  (he : u i j = (u i j)⁻¹) : (RichCircles.Split.atPoint (p i)) (RichCircles.Split.disc (b j)) = 0
+RichCircles.Split.pairAway.{u_1, u_2} {K : Type u_1} {I : Type u_2} [Field K] {φ : K →+* ℂ} {u : I → RichCircles.J → K}
+  {p : I → RichCircles.Split.XY} {b : RichCircles.J → RichCircles.Split.XY} (ch : RichCircles.Split.ChordData φ u p b)
+  (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0) (det : RichCircles.Split.Detects p 256) (j k : RichCircles.J) :
+  ∃ i, u i j ≠ (u i j)⁻¹ ∧ u i k ≠ (u i k)⁻¹
+RichCircles.Split.removeExceptional.{u_1, u_2} {K : Type u_1} {I : Type u_2} [Field K] {φ : K →+* ℂ}
+  {u : I → RichCircles.J → K} {p : I → RichCircles.Split.XY} {b : RichCircles.J → RichCircles.Split.XY}
+  (ch : RichCircles.Split.ChordData φ u p b) (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (det : RichCircles.Split.Detects p 256) (j : RichCircles.J) (g : RichCircles.Poly)
+  (dg : MvPolynomial.totalDegree g ≤ 2) (van : ∀ (i : I), u i j ≠ (u i j)⁻¹ → (RichCircles.Split.atPoint (p i)) g = 0) :
+  g = 0
+RichCircles.Split.lawFromStable.{u_1, u_2} {K : Type u_1} {I : Type u_2} [Field K] {φ : K →+* ℂ}
+  {u : I → RichCircles.J → K} {p : I → RichCircles.Split.XY} {b : RichCircles.J → RichCircles.Split.XY}
+  (ch : RichCircles.Split.ChordData φ u p b) (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (det : RichCircles.Split.Detects p 256) (stable : RichCircles.Stable u) : RichCircles.RelationLaw u
+RichCircles.Split.sixAnchorsOfRootChoice.{u_1, u_2} {K : Type u_1} {I : Type u_2} [Field K] {φ : K →+* ℂ}
+  {u : I → RichCircles.J → K} {p : I → RichCircles.Split.XY} {b : RichCircles.J → RichCircles.Split.XY} [NumberField K]
+  (roots : RichCircles.Split.RootChoiceClaim I K) (ref : I) (distinct : RichCircles.Split.Sep b)
+  (det : RichCircles.Split.Detects p 256) (ch : RichCircles.Split.ChordData φ u p b)
+  (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0) {H : ℝ} (hn : 0 ≤ H)
+  (ht : ∀ (i : I) (a b : RichCircles.J), RichCircles.h (RichCircles.rect (u i) (u ref) a b) ≤ H) :
+  ∃ i j, RichCircles.h (u i j) ≤ Real.log 6 + 6 * (RichCircles.coeffConstant * (1 + H) + H)
+RichCircles.Split.discSplit (b : RichCircles.Split.XY) :
+  RichCircles.Split.disc b = RichCircles.line b.1 * RichCircles.Split.restFactor b
+RichCircles.Split.restNonzero (b : RichCircles.Split.XY) :
+  (RichCircles.restrictLine b.1) (RichCircles.Split.restFactor b) ≠ 0
+RichCircles.Split.otherNonzero {b c : RichCircles.Split.XY} (h : b.1 ≠ c.1) :
+  (RichCircles.restrictLine b.1) (RichCircles.Split.disc c) ≠ 0
+RichCircles.Split.independentDiscs {b : RichCircles.J → RichCircles.Split.XY} (hb : RichCircles.Split.Sep b)
+  (s : Finset RichCircles.J) (hs : s.Nonempty) : RichCircles.NonSquare (∏ j ∈ s, RichCircles.Split.disc (b j))
+RichCircles.Split.buildTower.{u_1} {I : Type u_1} {b : RichCircles.J → RichCircles.Split.XY}
+  {p : I → RichCircles.Split.XY} {q : RichCircles.Split.XY} {s : I → RichCircles.J → ℂ} {t : RichCircles.J → ℂ}
+  (hb : RichCircles.Split.Sep b)
+  (hs : ∀ (i : I) (j : RichCircles.J), s i j ^ 2 = (RichCircles.Split.atPoint (p i)) (RichCircles.Split.disc (b j)))
+  (ht : ∀ (j : RichCircles.J), t j ^ 2 = (RichCircles.Split.atPoint q) (RichCircles.Split.disc (b j)))
+  (S : Finset RichCircles.J) (d : ℤ)
+  (det :
+    ∀ (f : RichCircles.Poly),
+      RichCircles.polyWeight.le (2 ^ S.card * d) f → (∀ (i : I), (RichCircles.Split.atPoint (p i)) f = 0) → f = 0) :
+  Nonempty (RichCircles.Split.RadicalTower b p q s t S d)
+RichCircles.Split.sixTower.{u_1} {I : Type u_1} {b : RichCircles.J → RichCircles.Split.XY}
+  {p : I → RichCircles.Split.XY} {q : RichCircles.Split.XY} {s : I → RichCircles.J → ℂ} {t : RichCircles.J → ℂ}
+  (hb : RichCircles.Split.Sep b) (det : RichCircles.Split.Detects p 256)
+  (hs : ∀ (i : I) (j : RichCircles.J), s i j ^ 2 = (RichCircles.Split.atPoint (p i)) (RichCircles.Split.disc (b j)))
+  (ht : ∀ (j : RichCircles.J), t j ^ 2 = (RichCircles.Split.atPoint q) (RichCircles.Split.disc (b j))) :
+  Nonempty (RichCircles.Split.RadicalTower b p q s t Finset.univ 4)
+RichCircles.Split.transferW.{u_1} {I : Type u_1} {b : RichCircles.J → RichCircles.Split.XY}
+  {p : I → RichCircles.Split.XY} {q : RichCircles.Split.XY} {s : I → RichCircles.J → ℂ} {t : RichCircles.J → ℂ}
+  (hb : RichCircles.Split.Sep b) (det : RichCircles.Split.Detects p 256)
+  (hs : ∀ (i : I) (j : RichCircles.J), s i j ^ 2 = (RichCircles.Split.atPoint (p i)) (RichCircles.Split.disc (b j)))
+  (ht : ∀ (j : RichCircles.J), t j ^ 2 = (RichCircles.Split.atPoint q) (RichCircles.Split.disc (b j)))
+  (c : RichCircles.J → RichCircles.J → ℂ)
+  (hrel : ∀ (i : I), RichCircles.Split.W c (RichCircles.Split.values b (p i)) (s i) = 0) :
+  RichCircles.Split.W c (RichCircles.Split.values b q) t = 0
+RichCircles.Split.differencesSquare {b : RichCircles.J → RichCircles.Split.XY} {q : RichCircles.Split.XY}
+  {x : RichCircles.J → ℂ} (hx : ∀ (j : RichCircles.J), x j ≠ 0)
+  (ch : ∀ (j : RichCircles.J), x j + (x j)⁻¹ = RichCircles.Split.values b q j) (j : RichCircles.J) :
+  RichCircles.Split.differences x j ^ 2 = (RichCircles.Split.atPoint q) (RichCircles.Split.disc (b j))
+RichCircles.Split.W_eq_four (c : RichCircles.J → RichCircles.J → ℂ) {x L : RichCircles.J → ℂ}
+  (ch : ∀ (j : RichCircles.J), x j + (x j)⁻¹ = L j) :
+  RichCircles.Split.W c L (RichCircles.Split.differences x) = 4 * RichCircles.ratioForm c x
+RichCircles.Split.transferRatio.{u_1} {I : Type u_1} {b : RichCircles.J → RichCircles.Split.XY}
+  {p : I → RichCircles.Split.XY} {q : RichCircles.Split.XY} (hb : RichCircles.Split.Sep b)
+  (det : RichCircles.Split.Detects p 256) {u : I → RichCircles.J → ℂ} (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (ch : ∀ (i : I) (j : RichCircles.J), u i j + (u i j)⁻¹ = RichCircles.Split.values b (p i) j)
+  (c : RichCircles.J → RichCircles.J → ℂ) (rel : ∀ (i : I), RichCircles.ratioForm c (u i) = 0) {x : RichCircles.J → ℂ}
+  (hx : ∀ (j : RichCircles.J), x j ≠ 0) (hx' : ∀ (j : RichCircles.J), x j + (x j)⁻¹ = RichCircles.Split.values b q j) :
+  RichCircles.ratioForm c x = 0
+RichCircles.Split.mapRatio.{u_2} {K : Type u_2} [Field K] (φ : K →+* ℂ) (c : RichCircles.J → RichCircles.J → K)
+  (x : RichCircles.J → K) :
+  φ (RichCircles.ratioForm c x) = RichCircles.ratioForm (fun j k => φ (c j k)) fun j => φ (x j)
+RichCircles.Split.independentRoots.{u_3, u_4} (I : Type u_3) (K : Type u_4) [Field K] :
+  RichCircles.Split.RootChoiceClaim I K
+RichCircles.Split.chordRelationLaw.{u_1, u_2} {I : Type u_1} {b : RichCircles.J → RichCircles.Split.XY}
+  {p : I → RichCircles.Split.XY} {K : Type u_2} [Field K] {φ : K →+* ℂ} {u : I → RichCircles.J → K}
+  (hb : RichCircles.Split.Sep b) (det : RichCircles.Split.Detects p 256) (ch : RichCircles.Split.ChordData φ u p b)
+  (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0) : RichCircles.RelationLaw u
+RichCircles.Split.sixAnchors.{u_1, u_2} {I : Type u_1} {K : Type u_2} [Field K] {p : I → RichCircles.Split.XY}
+  [NumberField K] {u : I → RichCircles.J → K} {H : ℝ} {φ : K →+* ℂ} {b : RichCircles.J → RichCircles.Split.XY}
+  (distinct : RichCircles.Split.Sep b) (det : RichCircles.Split.Detects p 256)
+  (ch : ∀ (i : I) (j : RichCircles.J), φ (u i j) + (φ (u i j))⁻¹ = 2 - RichCircles.Split.side (p i) (b j))
+  (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (rectangles :
+    ∀ (i r : I), i ≠ r → ∀ (j k : RichCircles.J), j ≠ k → RichCircles.h (u i j * u r k / (u i k * u r j)) ≤ H) :
+  ∃ i j, RichCircles.h (u i j) ≤ RichCircles.sixAnchorConstant * (1 + H)
+RichCircles.Split.noLargeRotations.{u_1, u_2} {I : Type u_1} {K : Type u_2} [Field K] {p : I → RichCircles.Split.XY}
+  [NumberField K] {u : I → RichCircles.J → K} {φ : K →+* ℂ} {b : RichCircles.J → RichCircles.Split.XY} {S ε : ℝ}
+  (distinct : RichCircles.Split.Sep b) (det : RichCircles.Split.Detects p 256)
+  (ch : RichCircles.Split.ChordData φ u p b) (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (small :
+    ∀ (i r : I), i ≠ r → ∀ (j k : RichCircles.J), j ≠ k → RichCircles.h (u i j * u r k / (u i k * u r j)) ≤ 2 * ε * S)
+  (large : ∀ (i : I) (j : RichCircles.J), S / 4 ≤ RichCircles.h (u i j)) (scale : 8 * RichCircles.sixAnchorConstant < S)
+  (accuracy : 16 * RichCircles.sixAnchorConstant * ε ≤ 1) : False
+RichCircles.Split.powerBound {f : RichCircles.Poly} {D : ℕ} (d : MvPolynomial.totalDegree f ≤ D)
+  (a : RichCircles.Split.Pow2) (ha : a ∈ MvPolynomial.support f) (i : Fin 2) : a i ≤ D
+RichCircles.Split.topDegree {f : RichCircles.Poly} {D : ℕ} (d : MvPolynomial.totalDegree f ≤ D) (n : ℕ) :
+  (RichCircles.Split.top f n).natDegree ≤ D
+RichCircles.Split.topNe {f : RichCircles.Poly} {a : RichCircles.Split.Pow2} (ha : a ∈ MvPolynomial.support f) :
+  RichCircles.Split.top f (a 1) ≠ 0
+RichCircles.Split.cutDegree {f : RichCircles.Poly} {D : ℕ} (d : MvPolynomial.totalDegree f ≤ D) {n : ℕ} (hn : n ≤ D)
+  (u v : ℂ) : (RichCircles.Split.cut f n u v).natDegree ≤ 2 * D
+RichCircles.Split.leading {f : RichCircles.Poly} {n : ℕ} (e : ∀ a ∈ MvPolynomial.support f, a 1 ≤ n) (u v : ℂ) :
+  Polynomial.eval u (RichCircles.Split.cut f n u v) = Polynomial.eval u (RichCircles.Split.top f n)
+RichCircles.Split.onCurve {f : RichCircles.Poly} {n : ℕ} (e : ∀ a ∈ MvPolynomial.support f, a 1 ≤ n) {x y u v : ℂ}
+  (c : (x - u) * (y - v) = 1) (h : (RichCircles.Split.atPoint (x, y)) f = 0) :
+  Polynomial.eval x (RichCircles.Split.cut f n u v) = 0
+RichCircles.Split.zeroBound {T : Type} (s : Finset T) (z : T → ℂ) (hz : Function.Injective z) (p : Polynomial ℂ)
+  (hp : p ≠ 0) (h : ∀ i ∈ s, Polynomial.eval (z i) p = 0) : s.card ≤ p.natDegree
+RichCircles.Split.avoidCurve {f : RichCircles.Poly} {D : ℕ} (d : MvPolynomial.totalDegree f ≤ D) (h : f ≠ 0) :
+  ∃ g,
+    g ≠ 0 ∧
+      g.natDegree ≤ D ∧
+        ∀ (u v : ℂ),
+          Polynomial.eval u g ≠ 0 →
+            ∃ p,
+              p ≠ 0 ∧
+                p.natDegree ≤ 2 * D ∧
+                  ∀ (x y : ℂ),
+                    (x - u) * (y - v) = 1 → (RichCircles.Split.atPoint (x, y)) f = 0 → Polynomial.eval x p = 0
+RichCircles.Split.reduce {P : Type} (z : P → RichCircles.Split.XY) (A : Finset P) (f : ↥RichCircles.Split.V)
+  (ha : f ∈ RichCircles.Split.kill z A) (x : P) (hx : (RichCircles.Split.atPoint (z x)) ↑f ≠ 0) :
+  Module.finrank ℂ ↥(RichCircles.Split.kill z (insert x A)) < Module.finrank ℂ ↥(RichCircles.Split.kill z A)
+RichCircles.Split.bcard {T : Type} [Fintype T] (p : T → Prop) [DecidablePred p] :
+  ∑ i, RichCircles.Cuts.bit (p i) = ↑(Finset.filter p Finset.univ).card
+RichCircles.Split.extend {P : Type} [Fintype P] [Nonempty P] (z : P → RichCircles.Split.XY) (R : P → P → Prop) (d : ℝ)
+  (t : Finset P) (e : ∀ r ∈ t, RichCircles.Split.enough z R d r) (f : RichCircles.Poly)
+  (hf : MvPolynomial.totalDegree f ≤ 256) (hn : f ≠ 0) (hd : 0 < d) (ht : 0 < ↑t.card) :
+  ∃ x, (RichCircles.Split.atPoint (z x)) f ≠ 0 ∧ ↑t.card * d ≤ ↑(Fintype.card P) * ↑(Finset.filter (R x) t).card
+RichCircles.Split.select {P : Type} [Fintype P] [Nonempty P] (z : P → RichCircles.Split.XY) (R : P → P → Prop) (d : ℝ)
+  (hd : 0 < d) {L : ℝ} (hl : 1 ≤ L) (bound : ↑(Fintype.card P) ≤ d * L) (t : Finset P)
+  (e : ∀ r ∈ t, RichCircles.Split.enough z R d r) (large : 6 * L ^ RichCircles.Split.depth ≤ ↑t.card) :
+  ∃ A b,
+    Function.Injective b ∧ RichCircles.Split.Detects (fun i => z ↑i) 256 ∧ ∀ i ∈ A, ∀ (j : RichCircles.J), R i (b j)
+RichCircles.Split.fan {P Q : Type} [Fintype P] [Fintype Q] (G : RichCircles.Walk.Graph P Q) (r : P) (s : Finset Q)
+  (t : Finset P) (h : ∀ q ∈ s, G.edge r q ∧ ∃ x ∈ t, x ≠ r ∧ G.edge x q) : ↑s.card ≤ 2 * ↑t.card
+RichCircles.Split.other {P : Type} {s : Finset P} (r : P) (hs : 1 < s.card) : ∃ x ∈ s, x ≠ r
+RichCircles.Split.upperPoint {P Q : Type} [Fintype P] [Fintype Q] (G : RichCircles.Walk.Graph P Q) (hd : 2 ≤ G.dQ)
+  (r : P) : G.dx r ≤ 2 * ↑(Fintype.card P)
+RichCircles.Split.spread {P Q : Type} [Fintype P] [Fintype Q] {G : RichCircles.Walk.Graph P Q}
+  (l : RichCircles.Split.Plane G) (B : P → Q → Prop) (sub : ∀ (x : P) (q : Q), B x q → G.edge x q) (hp : 2048 ≤ G.dP)
+  (r : P) (hr : r ∈ RichCircles.Split.columns G B) :
+  RichCircles.Split.enough l.atP (RichCircles.Split.mark B) (G.dP / 16) r
+RichCircles.Split.raw {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : RichCircles.Walk.Graph P Q)
+  (f : P → Q → ℝ) : (G.inc.E fun e => f e.1 e.2) * G.edges = ∑ x, ∑ q, G.a x q * f x q
+RichCircles.Split.sizeEdgeP {P Q : Type} [Fintype P] [Fintype Q] (G : RichCircles.Walk.Graph P Q) :
+  ↑(Fintype.card P) * G.dP ≤ G.edges
+RichCircles.Split.sizeEdgeQ {P Q : Type} [Fintype P] [Fintype Q] (G : RichCircles.Walk.Graph P Q) :
+  ↑(Fintype.card Q) * G.dQ ≤ G.edges
+RichCircles.Split.plentiful {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : RichCircles.Walk.Graph P Q)
+  (B : P → Q → Prop) (sub : ∀ (x : P) (q : Q), B x q → G.edge x q) (hd : 4112 ≤ G.dQ)
+  (good : 3 / 4 ≤ G.inc.E fun e => RichCircles.Cuts.bit (B e.1 e.2)) : G.dP / 8 ≤ ↑(RichCircles.Split.columns G B).card
+RichCircles.Split.extract {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P] (G : RichCircles.Walk.Graph P Q)
+  (B : P → Q → Prop) (l : RichCircles.Split.Plane G) (sub : ∀ (x : P) (q : Q), B x q → G.edge x q) (hd : 4112 ≤ G.dQ)
+  (hp : 2048 ≤ G.dP) (good : 3 / 4 ≤ G.inc.E fun e => RichCircles.Cuts.bit (B e.1 e.2)) {L : ℝ} (hl : 1 ≤ L)
+  (bound : ↑(Fintype.card P) ≤ G.dP / 16 * L) (big : 6 * L ^ RichCircles.Split.depth ≤ G.dP / 8) :
+  ∃ A b,
+    Function.Injective b ∧
+      RichCircles.Split.Detects (fun i => l.atP ↑i) 256 ∧
+        ∀ i ∈ A, ∀ (j : RichCircles.J), RichCircles.Split.mark B i (b j)
+RichCircles.Cuts.Arithmetic.Finish.basic {T : Type} (t i j : T) :
+  RichCircles.Cuts.Arithmetic.Finish.b i j ≤
+      RichCircles.Cuts.Arithmetic.Finish.I t i + RichCircles.Cuts.Arithmetic.Finish.I t j ∧
+    RichCircles.Cuts.Arithmetic.Finish.I t i + RichCircles.Cuts.Arithmetic.Finish.I t j ≤
+      RichCircles.Cuts.Arithmetic.Finish.b i j + 2 * RichCircles.Cuts.Arithmetic.Finish.co t i j
+RichCircles.Cuts.Arithmetic.Finish.local1 {T : Type} (t i j k : T) :
+  2 * RichCircles.Cuts.Arithmetic.Finish.I t j ≤
+    RichCircles.Cuts.Arithmetic.Finish.I t i + RichCircles.Cuts.Arithmetic.Finish.I t k +
+          2 * RichCircles.Cuts.Arithmetic.Finish.co t i j +
+        2 * RichCircles.Cuts.Arithmetic.Finish.co t k j +
+      2 * RichCircles.Walk.pathScore i j k
+RichCircles.Cuts.Arithmetic.Finish.local2 {T : Type} (t i j k : T) (a d : ℝ) :
+  2 * RichCircles.Cuts.Arithmetic.Finish.I t j ≤
+    |a - d| + (2 * RichCircles.Cuts.Arithmetic.Finish.co t i j + |RichCircles.Cuts.Arithmetic.Finish.b i j - a|) +
+        (2 * RichCircles.Cuts.Arithmetic.Finish.co t k j + |RichCircles.Cuts.Arithmetic.Finish.b k j - d|) +
+      2 * RichCircles.Walk.pathScore i j k
+RichCircles.Cuts.Arithmetic.Finish.ExpansionData.control {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (e : RichCircles.Cuts.Arithmetic.Expansion G p)
+  (i : RichCircles.Cuts.Arithmetic.Finish.Labels P Q) :
+  RichCircles.Cuts.Arithmetic.Finish.ExpansionData.D e i ≤
+    p.H * G.inc.E fun x => RichCircles.Cuts.Arithmetic.Finish.ExpansionData.gapB x i
+RichCircles.Cuts.Arithmetic.Finish.ExpansionData.individual {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (e : RichCircles.Cuts.Arithmetic.Expansion G p)
+  (x : P ⊕ Q) :
+  ∃ k,
+    0 < k ∧
+      ∀ (i : RichCircles.Cuts.Arithmetic.Finish.Labels P Q),
+        k * RichCircles.Cuts.Arithmetic.Finish.ExpansionData.miss e x i ≤
+          RichCircles.Cuts.Arithmetic.Finish.ExpansionData.D e i
+RichCircles.Cuts.Arithmetic.Finish.SiteData.unit {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K) (s : ℝ) :
+  (RichCircles.Cuts.Arithmetic.Finish.SiteData.law M a v s).total = 1
+RichCircles.Cuts.Arithmetic.Finish.SiteData.meas {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (g : RichCircles.Cuts.Arithmetic.Finish.Labels P Q → ℝ) :
+  Measurable (RichCircles.Cuts.Arithmetic.Finish.SiteData.E M a v g)
+RichCircles.Cuts.Arithmetic.Finish.SiteData.eqF {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K) (s : ℝ) :
+  (G.inc.E fun e => RichCircles.Cuts.Arithmetic.Finish.SiteData.dev M a v e s) = M.f v s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.absBit {T : Type} (m : RichCircles.Cuts.Mass T) (h : m.total = 1)
+  (f : T → Prop) (d : ℝ) (k : d = 0 ∨ d = 1) :
+  (m.E fun i => |(RichCircles.Cuts.bit ¬f i) - d|) = |(m.E fun i => RichCircles.Cuts.bit (f i)) - (1 - d)|
+RichCircles.Cuts.Arithmetic.Finish.SiteData.proofErr {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K) {x : P} {q : Q}
+  (he : G.edge x q) :
+  ∀ᵐ (s : ℝ),
+    RichCircles.Cuts.Arithmetic.Finish.SiteData.err M a v (x, q) s ≤
+      RichCircles.Cuts.Arithmetic.Finish.SiteData.cost M a v (x, q) s
+RichCircles.Cuts.Arithmetic.Finish.ExpansionData.calcRare {p : RichCircles.Cuts.Params} {j d u f : ℝ} (hf : 0 ≤ f)
+  (hp : 0 < p.τ) (hu : 0 ≤ u) (w : j ≤ d) (t : d ≤ p.H * (f + u)) (g : d ≤ 2 * p.H * p.τ → j ≤ p.η * d) :
+  j ≤ 2 * p.H * p.η * f + 2 * p.H / p.τ * f ^ 2 + 2 * p.H * u
+RichCircles.Cuts.Arithmetic.Finish.ExpansionData.rare {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (e : RichCircles.Cuts.Arithmetic.Expansion G p)
+  (i : RichCircles.Cuts.Arithmetic.Finish.Labels P Q) (d : P × Q → ℝ) (f : ℝ) (h : G.inc.E d = f) (hf : 0 ≤ f)
+  (hp : 0 < p.τ) :
+  (G.inc.E fun x => RichCircles.Cuts.Arithmetic.Finish.ExpansionData.joint e x i) ≤
+    2 * p.H * p.η * f + 2 * p.H / p.τ * f ^ 2 +
+      2 * p.H * G.inc.E fun x => |RichCircles.Cuts.Arithmetic.Finish.ExpansionData.gapB x i - d x|
+RichCircles.Cuts.Arithmetic.Finish.onEdges {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {f g : P × Q → ℝ} (h : ∀ (x : P) (q : Q), G.edge x q → f (x, q) ≤ g (x, q)) :
+  G.inc.E f ≤ G.inc.E g
+RichCircles.Cuts.Arithmetic.Finish.exchange {T : Type} [Fintype T] (m : RichCircles.Walk.Law T) (F : T → ℝ → ℝ)
+  (h : ∀ (i : T), MeasureTheory.Integrable (F i) MeasureTheory.volume) :
+  MeasureTheory.Integrable (fun s => m.E fun i => F i s) MeasureTheory.volume ∧
+    (∫ (s : ℝ), m.E fun i => F i s) = m.E fun i => ∫ (s : ℝ), F i s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.failInt {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K) :
+  MeasureTheory.Integrable (RichCircles.Cuts.Arithmetic.Finish.SiteData.fail M a v) MeasureTheory.volume ∧
+    ∫ (s : ℝ), RichCircles.Cuts.Arithmetic.Finish.SiteData.fail M a v s ≤ RichCircles.Cuts.Arithmetic.arch p.H v
+RichCircles.Cuts.Arithmetic.Finish.SiteData.W0 {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) (x : P ⊕ Q) (s : ℝ) :
+  0 ≤ RichCircles.Cuts.Arithmetic.Finish.SiteData.W M a v l x s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.J0 {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) (x : P × Q) (s : ℝ) :
+  0 ≤ RichCircles.Cuts.Arithmetic.Finish.SiteData.Jt M a v l x s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.F0 {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (v : RichCircles.Cuts.Arithmetic.Index M.K) (s : ℝ) : 0 ≤ M.f v s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.wr {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K) (s : ℝ) :
+  ((RichCircles.Cuts.Arithmetic.Finish.SiteData.law M a v s).E fun i =>
+      G.inc.E fun x =>
+        |RichCircles.Cuts.Arithmetic.Finish.ExpansionData.gapB x i -
+            RichCircles.Cuts.Arithmetic.Finish.SiteData.dev M a v x s|) =
+    G.inc.E fun x => RichCircles.Cuts.Arithmetic.Finish.SiteData.err M a v x s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.errors {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K) :
+  ∀ᵐ (s : ℝ),
+    (G.inc.E fun x => RichCircles.Cuts.Arithmetic.Finish.SiteData.err M a v x s) ≤
+      RichCircles.Cuts.Arithmetic.Finish.SiteData.fail M a v s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.wInt {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) (x : P ⊕ Q) :
+  MeasureTheory.Integrable (RichCircles.Cuts.Arithmetic.Finish.SiteData.W M a v l x) MeasureTheory.volume
+RichCircles.Cuts.Arithmetic.Finish.SiteData.jInt {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) (x : P × Q) :
+  MeasureTheory.Integrable (RichCircles.Cuts.Arithmetic.Finish.SiteData.Jt M a v l x) MeasureTheory.volume
+RichCircles.Cuts.Arithmetic.Finish.SiteData.uInt {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) (x : P ⊕ Q) :
+  MeasureTheory.Integrable
+    (fun s =>
+      RichCircles.Cuts.Arithmetic.Finish.SiteData.sign M a v s *
+        RichCircles.Cuts.Arithmetic.Finish.SiteData.W M a v l x s)
+    MeasureTheory.volume
+RichCircles.Cuts.Arithmetic.Finish.SiteData.coBound {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) :
+  G.inc.E (RichCircles.Cuts.Arithmetic.Finish.SiteData.C M a v l) ≤
+    ((2 * p.H * p.η * ∫ (s : ℝ), M.f v s) + 2 * p.H / p.τ * ∫ (s : ℝ), M.f v s ^ 2) +
+      2 * p.H * RichCircles.Cuts.Arithmetic.arch p.H v
+RichCircles.Cuts.Arithmetic.Finish.SiteData.perEdge {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) {x : P} {q : Q} (he : G.edge x q) :
+  ∀ᵐ (s : ℝ),
+    |RichCircles.Cuts.Arithmetic.Finish.SiteData.dev M a v (x, q) s -
+          (RichCircles.Cuts.Arithmetic.Finish.SiteData.W M a v l (Sum.inl x) s +
+            RichCircles.Cuts.Arithmetic.Finish.SiteData.W M a v l (Sum.inr q) s)| ≤
+      2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Jt M a v l (x, q) s +
+        RichCircles.Cuts.Arithmetic.Finish.SiteData.cost M a v (x, q) s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.integrateGap {f g j c : ℝ → ℝ}
+  (hf : MeasureTheory.Integrable f MeasureTheory.volume) (hg : MeasureTheory.Integrable g MeasureTheory.volume)
+  (hj : MeasureTheory.Integrable j MeasureTheory.volume) (hc : MeasureTheory.Integrable c MeasureTheory.volume)
+  (h : ∀ᵐ (s : ℝ), |f s - g s| ≤ 2 * j s + c s) :
+  |(∫ (s : ℝ), f s) - ∫ (s : ℝ), g s| ≤ (2 * ∫ (s : ℝ), j s) + ∫ (s : ℝ), c s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.deviation {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) {x : P} {q : Q} (he : G.edge x q) :
+  ||RichCircles.Cuts.Arithmetic.Finish.SiteData.ord M v (x, q) -
+            RichCircles.Cuts.Arithmetic.Finish.SiteData.med M a v| -
+        (RichCircles.Cuts.Arithmetic.Finish.SiteData.H M a v l (Sum.inl x) +
+          RichCircles.Cuts.Arithmetic.Finish.SiteData.H M a v l (Sum.inr q))| ≤
+    2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.C M a v l (x, q) + RichCircles.Cuts.Arithmetic.arch p.H v
+RichCircles.Cuts.Arithmetic.Finish.SiteData.signed {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) {x : P} {q : Q} (he : G.edge x q) :
+  |RichCircles.Cuts.Arithmetic.Finish.SiteData.ord M v (x, q) - RichCircles.Cuts.Arithmetic.Finish.SiteData.med M a v -
+        (RichCircles.Cuts.Arithmetic.Finish.SiteData.U M a v l (Sum.inl x) +
+          RichCircles.Cuts.Arithmetic.Finish.SiteData.U M a v l (Sum.inr q))| ≤
+    2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.C M a v l (x, q) + RichCircles.Cuts.Arithmetic.arch p.H v
+RichCircles.Cuts.Arithmetic.Finish.SiteData.path {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K) {e f : P × Q} {x t y : P ⊕ Q}
+  (hn : M.layout.diff e ≠ M.layout.diff f)
+  (d :
+    RichCircles.Cuts.Arithmetic.Dist v M.layout.Z M.layout.U x t y
+      ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v ⟨(e, f), hn⟩)) :
+  ∀ᵐ (s : ℝ),
+    RichCircles.Cuts.Arithmetic.Finish.SiteData.E M a v (RichCircles.Cuts.Arithmetic.testScore x t y) s =
+      RichCircles.Cuts.Arithmetic.Finish.SiteData.sc M a v
+        ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v ⟨(e, f), hn⟩) s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.integrateStar {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) {e f : P × Q} {t : P ⊕ Q} (hn : M.layout.diff e ≠ M.layout.diff f)
+  {A : ℝ → ℝ} (ha : MeasureTheory.Integrable A MeasureTheory.volume)
+  (h :
+    ∀ᵐ (s : ℝ),
+      2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.W M a v l t s ≤
+        A s +
+              (2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Jt M a v l e s +
+                RichCircles.Cuts.Arithmetic.Finish.SiteData.cost M a v e s) +
+            (2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Jt M a v l f s +
+              RichCircles.Cuts.Arithmetic.Finish.SiteData.cost M a v f s) +
+          2 *
+            RichCircles.Cuts.Arithmetic.Finish.SiteData.sc M a v
+              ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v ⟨(e, f), hn⟩) s) :
+  2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.H M a v l t ≤
+    (∫ (s : ℝ), A s) + 2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.C M a v l e +
+          2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.C M a v l f +
+        2 * ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v ⟨(e, f), hn⟩).base +
+      4 * RichCircles.Cuts.Arithmetic.arch p.H v
+RichCircles.Cuts.Arithmetic.Finish.SiteData.firstStar {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) {e f : P × Q} {x t y : P ⊕ Q} (hn : M.layout.diff e ≠ M.layout.diff f)
+  (d :
+    RichCircles.Cuts.Arithmetic.Dist v M.layout.Z M.layout.U x t y
+      ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v ⟨(e, f), hn⟩))
+  (u :
+    ∀ (i : RichCircles.Cuts.Arithmetic.Finish.Labels P Q),
+      RichCircles.Cuts.Arithmetic.Finish.co (RichCircles.Cuts.Arithmetic.Finish.ExpansionData.key l i) (i x) (i t) =
+        RichCircles.Cuts.Arithmetic.Finish.ExpansionData.joint l e i)
+  (w :
+    ∀ (i : RichCircles.Cuts.Arithmetic.Finish.Labels P Q),
+      RichCircles.Cuts.Arithmetic.Finish.co (RichCircles.Cuts.Arithmetic.Finish.ExpansionData.key l i) (i y) (i t) =
+        RichCircles.Cuts.Arithmetic.Finish.ExpansionData.joint l f i) :
+  2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.H M a v l t ≤
+    RichCircles.Cuts.Arithmetic.Finish.SiteData.H M a v l x + RichCircles.Cuts.Arithmetic.Finish.SiteData.H M a v l y +
+            2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.C M a v l e +
+          2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.C M a v l f +
+        2 * ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v ⟨(e, f), hn⟩).base +
+      4 * RichCircles.Cuts.Arithmetic.arch p.H v
+RichCircles.Cuts.Arithmetic.Finish.SiteData.secondStar {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) {x y : P} {q : Q} (hx : G.edge x q) (hy : G.edge y q)
+  (hn : M.layout.diff (x, q) ≠ M.layout.diff (y, q))
+  (d :
+    RichCircles.Cuts.Arithmetic.Dist v M.layout.Z M.layout.U (Sum.inl x) (Sum.inr q) (Sum.inl y)
+      ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v ⟨((x, q), y, q), hn⟩)) :
+  2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.H M a v l (Sum.inr q) ≤
+    |RichCircles.Cuts.Arithmetic.Finish.SiteData.ord M v (x, q) -
+                RichCircles.Cuts.Arithmetic.Finish.SiteData.ord M v (y, q)| +
+            2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.C M a v l (x, q) +
+          2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.C M a v l (y, q) +
+        2 * ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v ⟨((x, q), y, q), hn⟩).base +
+      4 * RichCircles.Cuts.Arithmetic.arch p.H v
+RichCircles.Cuts.Arithmetic.Finish.SiteData.Y0 {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) (i : P ⊕ Q) :
+  0 ≤ RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l i
+RichCircles.Cuts.Arithmetic.Finish.SiteData.Z0 {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) (e : P × Q) :
+  0 ≤ RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l e
+RichCircles.Cuts.Arithmetic.Finish.SiteData.coTotal {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) :
+  G.inc.E (RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l) ≤
+    2 * p.H * p.η * M.S + 2 * p.H / p.τ * M.F + 2 * p.H * p.H
+RichCircles.Cuts.Arithmetic.Finish.SiteData.avgAbs {T : Type} (m : RichCircles.Cuts.Mass T) {f g : T → ℝ}
+  (b : ∀ (i : T), |f i| ≤ g i) : |m.E f| ≤ m.E g
+RichCircles.Cuts.Arithmetic.Finish.SiteData.formulaS {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (v : RichCircles.Cuts.Arithmetic.Index M.K) :
+  (G.inc.E fun e =>
+      |RichCircles.Cuts.Arithmetic.Finish.SiteData.ord M v e - RichCircles.Cuts.Arithmetic.Finish.SiteData.med M a v|) =
+    ∫ (s : ℝ), M.f v s
+RichCircles.Cuts.Arithmetic.Finish.SiteData.total {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) :
+  |M.S -
+        G.inc.E
+          (RichCircles.Cuts.Arithmetic.Finish.SiteData.both (RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l))| ≤
+    2 * G.inc.E (RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l) + p.H
+RichCircles.Cuts.Arithmetic.Finish.SiteData.atQ {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (v : RichCircles.Cuts.Arithmetic.Index M.K) {x y : P} {q : Q} (hx : G.edge x q) (hy : G.edge y q)
+  (hn : M.layout.diff (x, q) ≠ M.layout.diff (y, q)) :
+  RichCircles.Cuts.Arithmetic.Dist v M.layout.Z M.layout.U (Sum.inl x) (Sum.inr q) (Sum.inl y)
+    ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v ⟨((x, q), y, q), hn⟩)
+RichCircles.Cuts.Arithmetic.Finish.SiteData.atP {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (v : RichCircles.Cuts.Arithmetic.Index M.K) {x : P} {q r : Q} (hx : G.edge x q) (hy : G.edge x r)
+  (hn : M.layout.diff (x, q) ≠ M.layout.diff (x, r)) :
+  RichCircles.Cuts.Arithmetic.Dist v M.layout.Z M.layout.U (Sum.inr q) (Sum.inl x) (Sum.inr r)
+    ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v ⟨((x, q), x, r), hn⟩)
+RichCircles.Cuts.Arithmetic.Finish.SiteData.zeroBase {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (i : (RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).Path) :
+  ((RichCircles.Cuts.Arithmetic.weights M.primes).E fun v =>
+      ((RichCircles.Cuts.Arithmetic.Finish.SiteData.sam M).jump v i).base) =
+    0
+RichCircles.Cuts.Arithmetic.Finish.SiteData.atCenter {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) {x y : P} {q : Q}
+  (hx : G.edge x q) (hy : G.edge y q) (ne : x ≠ y) :
+  2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l (Sum.inr q) ≤
+    RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l (Sum.inl x) +
+            RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l (Sum.inl y) +
+          2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l (x, q) +
+        2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l (y, q) +
+      4 * p.H
+RichCircles.Cuts.Arithmetic.Finish.SiteData.atPoint {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) {x : P} {q r : Q}
+  (hx : G.edge x q) (hy : G.edge x r) (ne : q ≠ r) :
+  2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l (Sum.inl x) ≤
+    RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l (Sum.inr q) +
+            RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l (Sum.inr r) +
+          2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l (x, q) +
+        2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l (x, r) +
+      4 * p.H
+RichCircles.Cuts.Arithmetic.Finish.SiteData.ratio0 {P Q : Type} [Fintype P] [Fintype Q] {G : RichCircles.Walk.Graph P Q}
+  (M : RichCircles.Cuts.Arithmetic.Reduction.Model G) (e f : P × Q) :
+  RichCircles.Cuts.Arithmetic.Finish.SiteData.ratio M e f ≠ 0
+RichCircles.Cuts.Arithmetic.Finish.SiteData.cover {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G) (e f : P × Q) :
+  RichCircles.Cuts.Arithmetic.Covers M.primes (RichCircles.Cuts.Arithmetic.Finish.SiteData.ratio M e f)
+RichCircles.Cuts.Arithmetic.Finish.SiteData.valDiv {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (v : RichCircles.Cuts.Arithmetic.Index M.K) (e f : P × Q) :
+  RichCircles.Cuts.Arithmetic.Finish.SiteData.val M v (RichCircles.Cuts.Arithmetic.Finish.SiteData.ratio M e f) =
+    RichCircles.Cuts.Arithmetic.Finish.SiteData.ord M v e - RichCircles.Cuts.Arithmetic.Finish.SiteData.ord M v f
+RichCircles.Cuts.Arithmetic.Finish.SiteData.valAbs {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G) {r : M.K} (hr : r ≠ 0)
+  (hc : RichCircles.Cuts.Arithmetic.Covers M.primes r) :
+  ((RichCircles.Cuts.Arithmetic.weights M.primes).E fun v => |RichCircles.Cuts.Arithmetic.Finish.SiteData.val M v r|) =
+    2 * RichCircles.h r
+RichCircles.Cuts.Arithmetic.Finish.SiteData.lower {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) {x y : P} {q : Q}
+  (hx : G.edge x q) (hy : G.edge y q) (ne : x ≠ y) :
+  2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l (Sum.inr q) ≤
+    2 * RichCircles.h (RichCircles.Cuts.Arithmetic.Finish.SiteData.ratio M (x, q) (y, q)) +
+          2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l (x, q) +
+        2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l (y, q) +
+      4 * p.H
+RichCircles.Cuts.Arithmetic.Finish.SiteData.singleException {T : Type} [Fintype T] (w : T → ℝ) (wn : ∀ (i : T), 0 ≤ w i)
+  (ws : ∑ i, w i = 1) {u c : ℝ} (hu : 0 ≤ u) (hc : 0 ≤ c) (cap : ∀ (i : T), w i ≤ c) (f g : T → ℝ)
+  (hf : ∀ (i : T), f i ≤ u) (hg : ∀ (i : T), 0 ≤ g i)
+  (pair : ∀ (i j : T), w i ≠ 0 → w j ≠ 0 → i ≠ j → f i + f j ≤ g i + g j) :
+  ((RichCircles.Walk.Law.weighted w wn ws).E fun i => max 0 (f i)) ≤ (RichCircles.Walk.Law.weighted w wn ws).E g + c * u
+RichCircles.Cuts.Arithmetic.Finish.SiteData.gapTotal {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) :
+  RichCircles.Cuts.Arithmetic.Finish.SiteData.L (RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l) G ≤
+    4 * G.inc.E (RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l) + 4 * p.H +
+      RichCircles.Cuts.Arithmetic.Finish.SiteData.loss G *
+        G.inc.E (RichCircles.Cuts.Arithmetic.Finish.SiteData.both (RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l))
+RichCircles.Cuts.Arithmetic.Finish.SiteData.cuts {T : Type} [Fintype T] (m : RichCircles.Walk.Law T) (f g : T → ℝ) :
+  MeasureTheory.Integrable (fun s => m.E fun i => RichCircles.Cuts.Arithmetic.Finish.SiteData.cut (f i) (g i) s)
+      MeasureTheory.volume ∧
+    (∫ (s : ℝ), m.E fun i => RichCircles.Cuts.Arithmetic.Finish.SiteData.cut (f i) (g i) s) = m.E fun i => |f i - g i|
+RichCircles.Cuts.Arithmetic.Finish.SiteData.median {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (l : RichCircles.Cuts.Arithmetic.Expansion G p)
+  (R : P ⊕ Q → ℝ) :
+  ∃ t,
+    (G.inc.E fun e => |R (Sum.inl e.1) - t| + |R (Sum.inr e.2) - t|) ≤
+      p.H / 2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.L R G
+RichCircles.Cuts.Arithmetic.Finish.SiteData.err0 {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) (e : P × Q) :
+  0 ≤ RichCircles.Cuts.Arithmetic.Finish.SiteData.error M a l e
+RichCircles.Cuts.Arithmetic.Finish.SiteData.meanError {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) :
+  G.inc.E (RichCircles.Cuts.Arithmetic.Finish.SiteData.error M a l) ≤
+    p.H * RichCircles.Cuts.Arithmetic.Finish.SiteData.L (RichCircles.Cuts.Arithmetic.Finish.SiteData.Y M a l) G +
+        3 * G.inc.E (RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l) +
+      p.H
+RichCircles.Cuts.Arithmetic.Finish.SiteData.coSmall {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) (s : 0 < M.S)
+  (f : M.F / M.S ≤ p.τ ^ 2) :
+  G.inc.E (RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l) ≤
+    RichCircles.Cuts.Arithmetic.Finish.SiteData.zRate p.H p.η p.τ (1 / M.S) * M.S
+RichCircles.Cuts.Arithmetic.Finish.SiteData.estimate {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) (s : 0 < M.S)
+  (f : M.F / M.S ≤ p.τ ^ 2) :
+  G.inc.E (RichCircles.Cuts.Arithmetic.Finish.SiteData.error M a l) ≤
+    RichCircles.Cuts.Arithmetic.Finish.SiteData.rate p.H
+        (RichCircles.Cuts.Arithmetic.Finish.SiteData.zRate p.H p.η p.τ (1 / M.S)) (1 / M.S)
+        (RichCircles.Cuts.Arithmetic.Finish.SiteData.loss G) *
+      M.S
+RichCircles.Cuts.Arithmetic.Finish.SiteData.mostly {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) {ε : ℝ} (s : 0 < M.S)
+  (e : 0 < ε) (f : M.F / M.S ≤ p.τ ^ 2)
+  (r :
+    RichCircles.Cuts.Arithmetic.Finish.SiteData.rate p.H
+        (RichCircles.Cuts.Arithmetic.Finish.SiteData.zRate p.H p.η p.τ (1 / M.S)) (1 / M.S)
+        (RichCircles.Cuts.Arithmetic.Finish.SiteData.loss G) ≤
+      ε / 64) :
+  3 / 4 ≤ G.inc.E fun i => RichCircles.Cuts.bit (RichCircles.Cuts.Arithmetic.Finish.SiteData.good M a l ε i.1 i.2)
+RichCircles.Cuts.Arithmetic.Finish.SiteData.residual {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) {x y : P} {q : Q}
+  (hx : G.edge x q) (hy : G.edge y q) :
+  ((RichCircles.Cuts.Arithmetic.weights M.primes).E fun v =>
+      RichCircles.Cuts.Arithmetic.Finish.SiteData.residue M a v l x y
+        (RichCircles.Cuts.Arithmetic.Finish.SiteData.ratio M (x, q) (y, q))) ≤
+    2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l (x, q) +
+        2 * RichCircles.Cuts.Arithmetic.Finish.SiteData.Z M a l (y, q) +
+      2 * p.H
+RichCircles.Cuts.Arithmetic.Finish.SiteData.limits {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) {ε : ℝ} {x y : P} {q : Q}
+  (hx : RichCircles.Cuts.Arithmetic.Finish.SiteData.good M a l ε x q)
+  (hy : RichCircles.Cuts.Arithmetic.Finish.SiteData.good M a l ε y q) (n : x ≠ y) (sz : 2 * p.H ≤ ε * M.S / 16)
+  (s : 0 < M.S) (e : ε ≤ 1) :
+  M.S / 4 ≤ RichCircles.h (RichCircles.Cuts.Arithmetic.Finish.SiteData.ratio M (x, q) (y, q)) ∧
+    ((RichCircles.Cuts.Arithmetic.weights M.primes).E fun v =>
+        RichCircles.Cuts.Arithmetic.Finish.SiteData.residue M a v l x y
+          (RichCircles.Cuts.Arithmetic.Finish.SiteData.ratio M (x, q) (y, q))) ≤
+      ε * M.S
+RichCircles.Cuts.Arithmetic.Finish.SiteData.entry {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) {ε : ℝ} {x y : P}
+  (m : RichCircles.Split.mark (RichCircles.Cuts.Arithmetic.Finish.SiteData.good M a l ε) x y)
+  (sz : 2 * p.H ≤ ε * M.S / 16) (s : 0 < M.S) (e : ε ≤ 1) :
+  ∃ r, RichCircles.Cuts.Arithmetic.Finish.SiteData.Entry M a l x y r ε
+RichCircles.Cuts.Arithmetic.Finish.SiteData.rectangle {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  (a : RichCircles.Cuts.Arithmetic.Scale p) (l : RichCircles.Cuts.Arithmetic.Expansion G p) {ε : ℝ} {x y j k : P}
+  {r t u w : M.K} (b : RichCircles.Cuts.Arithmetic.Finish.SiteData.Entry M a l x j r ε)
+  (c : RichCircles.Cuts.Arithmetic.Finish.SiteData.Entry M a l y k t ε)
+  (d : RichCircles.Cuts.Arithmetic.Finish.SiteData.Entry M a l x k u ε)
+  (e : RichCircles.Cuts.Arithmetic.Finish.SiteData.Entry M a l y j w ε) : RichCircles.h (r * t / (u * w)) ≤ 2 * ε * M.S
+RichCircles.Cuts.Arithmetic.Finish.SiteData.noGraph {P Q : Type} [Fintype P] [Fintype Q] [Nonempty P]
+  {G : RichCircles.Walk.Graph P Q} {p : RichCircles.Cuts.Params} (M : RichCircles.Cuts.Arithmetic.Reduction.Model G)
+  {ε : ℝ} (e : 0 < ε) (e1 : ε ≤ 1) (acc : 16 * RichCircles.sixAnchorConstant * ε ≤ 1)
+  (room : RichCircles.Cuts.Arithmetic.Finish.SiteData.Space G) (big : 8 * RichCircles.sixAnchorConstant < M.S)
+  (sz : 2 * p.H ≤ ε * M.S / 16) (f : M.F / M.S ≤ p.τ ^ 2)
+  (r :
+    RichCircles.Cuts.Arithmetic.Finish.SiteData.rate p.H
+        (RichCircles.Cuts.Arithmetic.Finish.SiteData.zRate p.H p.η p.τ (1 / M.S)) (1 / M.S)
+        (RichCircles.Cuts.Arithmetic.Finish.SiteData.loss G) ≤
+      ε / 64)
+  (l : RichCircles.Cuts.Arithmetic.Expansion G p) (a : RichCircles.Cuts.Arithmetic.Scale p) : False
+RichCircles.Cuts.Arithmetic.Finish.leftGrowth {b : ℝ} (r : RichCircles.Cuts.Arithmetic.Pick.Run b) :
+  Filter.Tendsto (fun n => (r.G n).dP) Filter.atTop Filter.atTop
+RichCircles.Cuts.Arithmetic.Finish.room {b : ℝ} (r : RichCircles.Cuts.Arithmetic.Pick.Run b) :
+  ∀ᶠ (n : ℕ) in Filter.atTop, RichCircles.Cuts.Arithmetic.Finish.SiteData.Space (r.G n)
+RichCircles.Cuts.Arithmetic.Finish.negligible {b : ℝ} (r : RichCircles.Cuts.Arithmetic.Pick.Run b) :
+  Filter.Tendsto (fun n => RichCircles.Cuts.Arithmetic.Finish.SiteData.loss (r.G n)) Filter.atTop (nhds 0)
+RichCircles.Cuts.Arithmetic.Finish.rateZero {H : ℝ} {τ η s w : ℕ → ℝ} (ht : Filter.Tendsto τ Filter.atTop (nhds 0))
+  (he : Filter.Tendsto η Filter.atTop (nhds 0)) (hs : Filter.Tendsto s Filter.atTop (nhds 0))
+  (hw : Filter.Tendsto w Filter.atTop (nhds 0)) :
+  Filter.Tendsto
+    (fun n =>
+      RichCircles.Cuts.Arithmetic.Finish.SiteData.rate H
+        (RichCircles.Cuts.Arithmetic.Finish.SiteData.zRate H (η n) (τ n) (s n)) (s n) (w n))
+    Filter.atTop (nhds 0)
+RichCircles.Cuts.Arithmetic.Finish.impossible {b : ℝ} (r : RichCircles.Cuts.Arithmetic.Pick.Run b) (M : r.Models)
+  (s : Filter.Tendsto (fun n => (M n).S) Filter.atTop Filter.atTop)
+  (f : Filter.Tendsto (fun n => (M n).F / (M n).S) Filter.atTop (nhds 0)) : False
+'RichCircles.Split.twoForms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.annihilateChord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.ratioSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.ratioZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.chordDependence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.boundedMinimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.sixAnchorsOfRelationLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.degreeChord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.degreeDisc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.discNonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.evalChord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.evalDiscZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.pairAway' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.removeExceptional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.lawFromStable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.sixAnchorsOfRootChoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.discSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.restNonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.otherNonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.independentDiscs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.buildTower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.sixTower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.transferW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.differencesSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.W_eq_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.transferRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.mapRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.independentRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.chordRelationLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.sixAnchors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.noLargeRotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.powerBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.topDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.topNe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.cutDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.onCurve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.zeroBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.avoidCurve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.bcard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.other' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.upperPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.spread' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.sizeEdgeP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.sizeEdgeQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.plentiful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Split.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.basic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.local1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.local2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.ExpansionData.control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.ExpansionData.individual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.eqF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.absBit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.proofErr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.ExpansionData.calcRare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.ExpansionData.rare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.onEdges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.failInt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.W0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.J0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.F0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.wr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.wInt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.jInt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.uInt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.coBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.perEdge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.integrateGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.deviation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.integrateStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.firstStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.secondStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.Y0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.Z0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.coTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.avgAbs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.formulaS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.atQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.atP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.zeroBase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.atCenter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.atPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.ratio0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.valDiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.valAbs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.singleException' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.gapTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.median' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.err0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.meanError' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.coSmall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.mostly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.SiteData.noGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.leftGrowth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.room' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.negligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.rateZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Arithmetic.Finish.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]

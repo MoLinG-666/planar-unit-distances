@@ -1,0 +1,8 @@
+UD-36.md: OK
+UD-36.pdf: OK
+UD-36.typ: OK
+README.md: OK
+check36.py: OK
+cert4.py: OK
+cert4ind.py: OK
+checks.txt: OK

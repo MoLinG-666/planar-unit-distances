@@ -1,0 +1,51 @@
+@[reducible] def RichCircles.J : Type :=
+Fin 6
+def RichCircles.atPoint : ℂ → RichCircles.Poly →+* ℂ :=
+fun p => MvPolynomial.eval ![p, (starRingEnd ℂ) p]
+def RichCircles.Detects.{u_1} : {I : Type u_1} → (I → ℂ) → ℕ → Prop :=
+fun {I} p D =>
+  ∀ (f : RichCircles.Poly), MvPolynomial.totalDegree f ≤ D → (∀ (i : I), (RichCircles.atPoint (p i)) f = 0) → f = 0
+def RichCircles.h.{u_1} : {K : Type u_1} → [inst : Field K] → [NumberField K] → K → ℝ :=
+fun {K} [Field K] [NumberField K] x => Height.logHeight₁ x / ↑(Height.totalWeight K)
+def RichCircles.sixAnchorConstant : ℝ :=
+6 * (RichCircles.coeffConstant + 1)
+def RichCircles.coeffConstant : ℝ :=
+512 ^ 36
+def RichCircles.ChordData.{u_1, u_2} : {K : Type u_1} →
+  {I : Type u_2} → [inst : Field K] → (K →+* ℂ) → (I → RichCircles.J → K) → (I → ℂ) → (RichCircles.J → ℂ) → Prop :=
+fun {K} {I} [Field K] φ u p b => ∀ (i : I) (j : RichCircles.J), φ (u i j) + (φ (u i j))⁻¹ = 2 - ↑(dist (p i) (b j) ^ 2)
+def RichCircles.ratioForm.{u_1} : {K : Type u_1} →
+  [Field K] → (RichCircles.J → RichCircles.J → K) → (RichCircles.J → K) → K :=
+fun {K} [Field K] c x => ∑ a, ∑ b, c a b * (x a / x b)
+def RichCircles.Stable.{u_1, u_2} : {K : Type u_1} → {I : Type u_2} → [Field K] → (I → RichCircles.J → K) → Prop :=
+fun {K} {I} [Field K] u =>
+  ∀ (c : RichCircles.J → RichCircles.J → K),
+    (∀ (a : RichCircles.J), c a a = 0) →
+      (∀ (i : I), RichCircles.ratioForm c (u i) = 0) →
+        ∀ (i : I) (x : RichCircles.J → K),
+          (∀ (a : RichCircles.J), x a = u i a ∨ x a = (u i a)⁻¹) → RichCircles.ratioForm c x = 0
+def RichCircles.RootChoiceClaim.{u_3, u_4} : Type u_3 → (K : Type u_4) → [Field K] → Prop :=
+fun I K [Field K] =>
+  ∀ (φ : K →+* ℂ) (u : I → RichCircles.J → K) (p : I → ℂ) (b : RichCircles.J → ℂ),
+    Function.Injective b →
+      RichCircles.Detects p 256 →
+        RichCircles.ChordData φ u p b → (∀ (i : I) (j : RichCircles.J), u i j ≠ 0) → RichCircles.Stable u
+RichCircles.independentRoots.{u_3, u_4} (I : Type u_3) (K : Type u_4) [Field K] : RichCircles.RootChoiceClaim I K
+'RichCircles.independentRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+RichCircles.sixAnchors.{u_1, u_2} {I : Type u_1} {K : Type u_2} [Field K] {p : I → ℂ} [NumberField K]
+  {u : I → RichCircles.J → K} {H : ℝ} {φ : K →+* ℂ} {b : RichCircles.J → ℂ} (distinct : Function.Injective b)
+  (det : RichCircles.Detects p 256)
+  (ch : ∀ (i : I) (j : RichCircles.J), φ (u i j) + (φ (u i j))⁻¹ = 2 - ↑(dist (p i) (b j) ^ 2))
+  (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (rectangles :
+    ∀ (i r : I), i ≠ r → ∀ (j k : RichCircles.J), j ≠ k → RichCircles.h (u i j * u r k / (u i k * u r j)) ≤ H) :
+  ∃ i j, RichCircles.h (u i j) ≤ RichCircles.sixAnchorConstant * (1 + H)
+'RichCircles.sixAnchors' depends on axioms: [propext, Classical.choice, Quot.sound]
+RichCircles.noLargeRotations.{u_1, u_2} {I : Type u_1} {K : Type u_2} [Field K] {p : I → ℂ} [NumberField K]
+  {u : I → RichCircles.J → K} {φ : K →+* ℂ} {b : RichCircles.J → ℂ} {S ε : ℝ} (distinct : Function.Injective b)
+  (det : RichCircles.Detects p 256) (ch : RichCircles.ChordData φ u p b) (hu : ∀ (i : I) (j : RichCircles.J), u i j ≠ 0)
+  (small :
+    ∀ (i r : I), i ≠ r → ∀ (j k : RichCircles.J), j ≠ k → RichCircles.h (u i j * u r k / (u i k * u r j)) ≤ 2 * ε * S)
+  (large : ∀ (i : I) (j : RichCircles.J), S / 4 ≤ RichCircles.h (u i j)) (scale : 8 * RichCircles.sixAnchorConstant < S)
+  (accuracy : 16 * RichCircles.sixAnchorConstant * ε ≤ 1) : False
+'RichCircles.noLargeRotations' depends on axioms: [propext, Classical.choice, Quot.sound]

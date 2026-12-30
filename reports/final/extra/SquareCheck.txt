@@ -1,0 +1,190 @@
+def RichCircles.Cuts.GridPatterns.square.{u_1} : {V : Type u_1} →
+  (V → ℂ) → ℂ → ℂ → V → RichCircles.Cuts.GridPatterns.Cell :=
+fun {V} z m u x => (⌊(m * z x + u).re⌋, ⌊(m * z x + u).im⌋)
+def RichCircles.Cuts.GridPatterns.scale : ℝ → ℝ → ℂ :=
+fun t θ => ↑(Real.exp t / 4) * Complex.exp (↑θ * Complex.I)
+def RichCircles.Cuts.Squares.unitLaw : MeasureTheory.Measure ℝ :=
+MeasureTheory.volume.restrict (Set.Ioc 0 1)
+def RichCircles.Cuts.Squares.turn : MeasureTheory.Measure ℝ :=
+(ENNReal.ofReal (2 * Real.pi))⁻¹ • MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))
+@[reducible] def RichCircles.Cuts.Squares.frames : MeasureTheory.Measure (ℝ × ℝ × ℝ) :=
+turn.prod translations
+def RichCircles.Cuts.Squares.hits.{u_1} : {V : Type u_1} → (V → ℂ) → ℝ → V → V → Frame → Prop :=
+fun {V} z s x y ω =>
+  RichCircles.Cuts.GridPatterns.square z (RichCircles.Cuts.GridPatterns.scale s ω.1) (offset ω.2) x =
+    RichCircles.Cuts.GridPatterns.square z (RichCircles.Cuts.GridPatterns.scale s ω.1) (offset ω.2) y
+def RichCircles.Cuts.Squares.probability.{u_1} : {V : Type u_1} → (V → ℂ) → ℝ → V → V → ℝ :=
+fun {V} z s x y => frames.real {ω | hits z s x y ω}
+def RichCircles.Cuts.Squares.denom : ℝ → Shift → ℝ :=
+fun θ p => max (|Real.cos θ| / p.1) (|Real.sin θ| / p.2)
+def RichCircles.Cuts.Squares.X : Frame → ℝ :=
+fun ω => Real.log (4 / denom ω.1 ω.2)
+def RichCircles.Cuts.Squares.side : ℝ → ℝ :=
+fun t => max (1 - t) 0
+def RichCircles.Cuts.Squares.factor : ℝ → ℝ → ℝ :=
+fun t a => Real.exp t / 4 * |a|
+def RichCircles.Cuts.Squares.profile : ℝ → ℝ → ℝ :=
+fun t θ => side (factor t (Real.cos θ)) * side (factor t (Real.sin θ))
+def RichCircles.Cuts.Squares.survival : ℝ → ℝ :=
+fun t => ∫ (θ : ℝ), profile t θ ∂turn
+def RichCircles.Cuts.Squares.cutoff : ℝ :=
+Real.log (4 * √2)
+def RichCircles.Cuts.Squares.tail : ℝ → ℝ :=
+fun h => √2 / 4 * Real.exp (-h)
+def RichCircles.Cuts.Squares.primitive : ℝ → ℝ → ℝ :=
+fun a x => x - a * Real.sin x + a * Real.cos x + a ^ 2 / 2 * Real.sin x ^ 2
+def RichCircles.Cuts.Squares.angle : ℝ → ℝ :=
+fun t => Real.arccos (4 / Real.exp t)
+structure RichCircles.Cuts.Squares.ErrorLaw (a : ℝ) (e : ℝ → ℝ) : Prop
+number of parameters: 2
+fields:
+  RichCircles.Cuts.Squares.ErrorLaw.integrable : MeasureTheory.Integrable e MeasureTheory.volume
+  RichCircles.Cuts.Squares.ErrorLaw.signed : ∫ (s : ℝ), e s = meanX
+  RichCircles.Cuts.Squares.ErrorLaw.absolute : ∫ (s : ℝ), |e s| = costX
+  RichCircles.Cuts.Squares.ErrorLaw.far : ∀ {h L U : ℝ},
+      cutoff ≤ h → L + h ≤ a → a + h ≤ U → ∫ (s : ℝ), (Set.Icc L U)ᶜ.indicator (fun t => |e t|) s ≤ tail h
+constructor:
+  RichCircles.Cuts.Squares.ErrorLaw.mk {a : ℝ} {e : ℝ → ℝ}
+    (integrable : MeasureTheory.Integrable e MeasureTheory.volume) (signed : ∫ (s : ℝ), e s = meanX)
+    (absolute : ∫ (s : ℝ), |e s| = costX)
+    (far :
+      ∀ {h L U : ℝ},
+        cutoff ≤ h → L + h ≤ a → a + h ≤ U → ∫ (s : ℝ), (Set.Icc L U)ᶜ.indicator (fun t => |e t|) s ≤ tail h) :
+    ErrorLaw a e
+@[expose] def Alternative.failure.{u, v} : {f : Type u → Type v} → [self : Alternative f] → {α : Type u} → f α :=
+fun f [self : Alternative f] => self.2
+def RichCircles.Cuts.Squares.failure : ℝ → ℝ → ℝ :=
+fun a s => 1 - (1 - |rowError a s|) * (1 - |colError a s|)
+def RichCircles.Cuts.Squares.inconsistent.{u_1} : {V : Type u_1} →
+  (V → ℂ) → (V → ℂ) → V → V → ℝ → ℝ → Frame × Frame → Prop :=
+fun {V} z w x y a s p => ¬((hits z s x y p.1 ↔ s < a) ∧ (hits w (-s) x y p.2 ↔ ¬s < a))
+structure RichCircles.Cuts.Squares.Distances.{u_1} {V : Type u_1} (z w : V → ℂ) (x q y : V)
+  (j : RichCircles.Cuts.Jump) : Prop
+number of parameters: 7
+fields:
+  RichCircles.Cuts.Squares.Distances.za : ‖z x - z q‖ = Real.exp (-j.a)
+  RichCircles.Cuts.Squares.Distances.zb : ‖z y - z q‖ = Real.exp (-j.b)
+  RichCircles.Cuts.Squares.Distances.zu : ‖z x - z y‖ = Real.exp (-j.u)
+  RichCircles.Cuts.Squares.Distances.wa : ‖w x - w q‖ = Real.exp j.a
+  RichCircles.Cuts.Squares.Distances.wb : ‖w y - w q‖ = Real.exp j.b
+  RichCircles.Cuts.Squares.Distances.wd : ‖w x - w y‖ = Real.exp j.d
+constructor:
+  RichCircles.Cuts.Squares.Distances.mk.{u_1} {V : Type u_1} {z w : V → ℂ} {x q y : V} {j : RichCircles.Cuts.Jump}
+    (za : ‖z x - z q‖ = Real.exp (-j.a)) (zb : ‖z y - z q‖ = Real.exp (-j.b)) (zu : ‖z x - z y‖ = Real.exp (-j.u))
+    (wa : ‖w x - w q‖ = Real.exp j.a) (wb : ‖w y - w q‖ = Real.exp j.b) (wd : ‖w x - w y‖ = Real.exp j.d) :
+    Distances z w x q y j
+RichCircles.Cuts.Squares.axis (x y : ℝ) : ∫ (t : ℝ), RichCircles.Cuts.bit (⌊x + t⌋ = ⌊y + t⌋) ∂unitLaw = side |x - y|
+RichCircles.Cuts.Squares.translated.{u_1} {V : Type u_1} (z : V → ℂ) (m : ℂ) (x y : V) :
+  ∫ (p : ℝ × ℝ),
+      RichCircles.Cuts.bit
+        (RichCircles.Cuts.GridPatterns.square z m (offset p) x =
+          RichCircles.Cuts.GridPatterns.square z m (offset p) y) ∂translations =
+    side |(m * (z x - z y)).re| * side |(m * (z x - z y)).im|
+RichCircles.Cuts.Squares.fixedAngle.{u_1} {V : Type u_1} (z : V → ℂ) (s θ : ℝ) (x y : V) :
+  ∫ (p : ℝ × ℝ), RichCircles.Cuts.bit (hits z s x y (θ, p)) ∂translations =
+    have d := Real.exp s / 4 * ‖z x - z y‖;
+    have a := (z x - z y).arg + θ;
+    side (d * |Real.cos a|) * side (d * |Real.sin a|)
+RichCircles.Cuts.Squares.collision.{u_1} {V : Type u_1} (z : V → ℂ) (s u : ℝ) (x y : V)
+  (hd : ‖z x - z y‖ = Real.exp (-u)) : probability z s x y = survival (s - u)
+RichCircles.Cuts.Squares.collisionLog.{u_1} {V : Type u_1} (z : V → ℂ) (s : ℝ) (x y : V) (hne : z x ≠ z y) :
+  probability z s x y = survival (s + Real.log ‖z x - z y‖)
+RichCircles.Cuts.Squares.coincident.{u_1} {V : Type u_1} (z : V → ℂ) (s : ℝ) (x y : V) (he : z x = z y) :
+  probability z s x y = 1
+RichCircles.Cuts.Squares.conditional (θ t : ℝ) :
+  ∫ (p : ℝ × ℝ), RichCircles.Cuts.bit (t < X (θ, p)) ∂translations = profile t θ
+RichCircles.Cuts.Squares.distribution (t : ℝ) : frames.real {ω | t < X ω} = survival t
+RichCircles.Cuts.Squares.atomless (t : ℝ) : frames {ω | X ω = t} = 0
+RichCircles.Cuts.Squares.row.{u_1} {V : Type u_1} (z : V → ℂ) (s u : ℝ) (x y : V) (hd : ‖z x - z y‖ = Real.exp (-u)) :
+  probability z s x y = frames.real {ω | s < u + X ω}
+RichCircles.Cuts.Squares.column.{u_1} {V : Type u_1} (w : V → ℂ) (s d : ℝ) (x y : V) (hd : ‖w x - w y‖ = Real.exp d) :
+  probability w (-s) x y = frames.real {ω | d - X ω < s}
+RichCircles.Cuts.Squares.upper : ∀ᵐ (ω : Frame) ∂frames, X ω ≤ Real.log (4 * √2)
+RichCircles.Cuts.Squares.lowerTail (r : ℝ) : frames.real {ω | X ω ≤ -r} ≤ √2 / 4 * Real.exp (-r)
+RichCircles.Cuts.Squares.strictLowerTail (r : ℝ) : frames.real {ω | X ω < -r} ≤ √2 / 4 * Real.exp (-r)
+RichCircles.Cuts.Squares.firstMoment : ∫ (ω : ℝ × ℝ × ℝ), |X ω| ∂frames ≤ Real.log (4 * √2) + 1 / 16
+RichCircles.Cuts.Squares.spillBound {h : ℝ} (hh : cutoff ≤ h) :
+  ∫ (ω : ℝ × ℝ × ℝ), RichCircles.Cuts.spill h (X ω) ∂frames ≤ √2 / 4 * Real.exp (-h)
+RichCircles.Cuts.Squares.logPadding {τ : ℝ} (hp : 0 < τ) (ht : τ ≤ 1 / (4 * √2)) :
+  cutoff ≤ Real.log (1 / τ) ∧ ∫ (ω : ℝ × ℝ × ℝ), RichCircles.Cuts.spill (Real.log (1 / τ)) (X ω) ∂frames ≤ √2 / 4 * τ
+RichCircles.Cuts.Squares.exactCDF {t : ℝ} (ht : t ≤ Real.log 4) :
+  frames.real {ω | X ω ≤ t} = (Real.exp t - Real.exp t ^ 2 / 16) / Real.pi
+RichCircles.Cuts.Squares.middle {t : ℝ} (hl : Real.log 4 ≤ t) (hu : t ≤ cutoff) :
+  survival t = 2 / Real.pi * (primitive (Real.exp t / 4) (Real.pi / 2 - angle t) - primitive (Real.exp t / 4) (angle t))
+RichCircles.Cuts.Squares.emptyAbove {t : ℝ} (ht : cutoff ≤ t) : survival t = 0
+RichCircles.Cuts.Squares.exactLowerTail {r : ℝ} (hr : 0 ≤ r) :
+  frames.real {ω | X ω < -r} = (Real.exp (-r) - Real.exp (-2 * r) / 16) / Real.pi
+RichCircles.Cuts.Squares.rowLaw (a : ℝ) : ErrorLaw a (rowError a)
+RichCircles.Cuts.Squares.colLaw (a : ℝ) : ErrorLaw a (colError a)
+RichCircles.Cuts.Squares.pairErrors.{u_1} {V : Type u_1} (z w : V → ℂ) (x y : V) (a : ℝ)
+  (hz : ‖z x - z y‖ = Real.exp (-a)) (hw : ‖w x - w y‖ = Real.exp a) :
+  (ErrorLaw a fun s => probability z s x y - RichCircles.Cuts.bit (s < a)) ∧
+    ErrorLaw a fun s => probability w (-s) x y - (1 - RichCircles.Cuts.bit (s < a))
+RichCircles.Cuts.Squares.failureProb.{u_1} {V : Type u_1} (z w : V → ℂ) (x y : V) {a : ℝ}
+  (hz : ‖z x - z y‖ = Real.exp (-a)) (hw : ‖w x - w y‖ = Real.exp a) (s : ℝ) :
+  (frames.prod frames).real {p | inconsistent z w x y a s p} = RichCircles.Cuts.Squares.failure a s
+RichCircles.Cuts.Squares.failIntegrable (a : ℝ) :
+  MeasureTheory.Integrable (RichCircles.Cuts.Squares.failure a) MeasureTheory.volume
+RichCircles.Cuts.Squares.failFull (a : ℝ) : ∫ (s : ℝ), RichCircles.Cuts.Squares.failure a s ≤ 2 * (cutoff + 1 / 16)
+RichCircles.Cuts.Squares.failTail {a h L U : ℝ} (hh : cutoff ≤ h) (hl : L + h ≤ a) (hu : a + h ≤ U) :
+  ∫ (s : ℝ), (Set.Icc L U)ᶜ.indicator (RichCircles.Cuts.Squares.failure a) s ≤ 2 * tail h
+RichCircles.Cuts.Squares.failLogTail {a τ L U : ℝ} (hp : 0 < τ) (ht : τ ≤ 1 / (4 * √2)) (hl : L + Real.log (1 / τ) ≤ a)
+  (hu : a + Real.log (1 / τ) ≤ U) :
+  ∫ (s : ℝ), (Set.Icc L U)ᶜ.indicator (RichCircles.Cuts.Squares.failure a) s ≤ √2 / 2 * τ
+RichCircles.Cuts.Squares.reciprocal.{u_1} {V : Type u_1} (z w : V → ℂ) (x q y : V) (hx : z x ≠ z q) (hy : z y ≠ z q)
+  (hxy : z x ≠ z y) (ex : w x - w q = (z x - z q)⁻¹) (ey : w y - w q = (z y - z q)⁻¹) :
+  ∃ j, j.c = Real.log 2 ∧ Distances z w x q y j
+RichCircles.Cuts.Squares.doubleWindow.{u_1} {V : Type u_1} {z w : V → ℂ} {s u d : ℝ} {x y : V}
+  (hz : ‖z x - z y‖ = Real.exp (-u)) (hw : ‖w x - w y‖ = Real.exp d) (ω ν : Frame) (hr : hits z s x y ω)
+  (hc : hits w (-s) x y ν) : d - cutoff < s ∧ s < u + cutoff
+RichCircles.Cuts.Squares.Distances.doubleBound.{u_1} {V : Type u_1} {z w : V → ℂ} {x q y : V}
+  {j : RichCircles.Cuts.Jump} (D : Distances z w x q y j) (s : ℝ) (ω ν : Frame) :
+  RichCircles.Cuts.bit (hits z s x y ω ∧ hits w (-s) x y ν) ≤ j.possible cutoff s
+RichCircles.Cuts.Squares.Distances.fullLine.{u_1} {V : Type u_1} {z w : V → ℂ} {x q y : V} {j : RichCircles.Cuts.Jump}
+  (D : Distances z w x q y j) : ∫ (s : ℝ), pathScore z x q y s = j.base ∧ ∫ (s : ℝ), pathScore w x q y (-s) = j.base
+RichCircles.Cuts.Squares.Distances.switched.{u_1} {V : Type u_1} {z w : V → ℂ} {x q y : V} {j : RichCircles.Cuts.Jump}
+  (D : Distances z w x q y j) (h t : ℝ) :
+  MeasureTheory.Integrable (Distances.switch z w x q y t) MeasureTheory.volume ∧
+    ∫ (s : ℝ), Distances.switch z w x q y t s = j.score (kernel h) t
+RichCircles.Cuts.Squares.Distances.uniform.{u_1} {V : Type u_1} {z w : V → ℂ} {x q y : V} {j : RichCircles.Cuts.Jump}
+  (D : Distances z w x q y j) (t : ℝ) :
+  (∫ (s : ℝ), Distances.switch z w x q y t s) + j.gain t ≤ j.base + (j.c + 4 * (cutoff + 1 / 16))
+RichCircles.Cuts.Squares.Distances.endpoint.{u_1} {V : Type u_1} {z w : V → ℂ} {x q y : V} {j : RichCircles.Cuts.Jump}
+  (D : Distances z w x q y j) {t h : ℝ} (hh : cutoff ≤ h) (he : t + h ≤ j.a ∧ t + h ≤ j.b ∨ j.a + h ≤ t ∧ j.b + h ≤ t) :
+  ∫ (s : ℝ), Distances.switch z w x q y t s ≤ j.base + 2 * tail h
+'RichCircles.Cuts.Squares.axis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.translated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.fixedAngle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.collisionLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.coincident' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.distribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.atomless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.lowerTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.strictLowerTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.firstMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.spillBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.logPadding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.exactCDF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.emptyAbove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.exactLowerTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.rowLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.colLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.pairErrors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.failureProb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.failIntegrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.failFull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.failTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.failLogTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.doubleWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.Distances.doubleBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.Distances.fullLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.Distances.switched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.Distances.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Cuts.Squares.Distances.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]

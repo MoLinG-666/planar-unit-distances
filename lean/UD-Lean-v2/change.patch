@@ -1,0 +1,763 @@
+--- a/QIntegrated.lean
++++ b/QIntegrated.lean
+@@ -51,7 +51,7 @@
+     (hp : (π.size : ℝ)/G.dP ≤ 1/10^90)
+     (err : Vector.TestErrors G π ((m.S+1)/tau) (m.S+1) (Tests.u m) (Tests.v m) (w m)) :
+     PathEstimates m π (Vector.cross G π (Tests.u m) (Tests.f m)) (Vector.cross G π (w m) (g m)) := by
+-  have he := le_trans (by norm_num : (0:ℝ) ≤ 3/10^10) (Disc.central_energy m.layout π).le
++  have he := le_trans (by norm_num : (0:ℝ) ≤ 7.5/10^10) (Disc.central_energy m.layout π).le
+   have budget := Vector.path_budget_of_tests G π err (Tests.labels m h (gsize m h))
+     (nonnegative_scale m) he (Paths.Δ_nonneg m π) (τ_nonneg m π) (Budget.eB0 m π)
+     (Paths.T_nonneg m π) (Paths.T_le m π) (Moment.actual_kernel 100).2.1.le
+--- a/QNegIntegral.lean
++++ b/QNegIntegral.lean
+@@ -117,7 +117,7 @@
+ 
+ lemma score_bound (m : Reduction.Model G) (n : Test P Q) (hn : n = neg₁ G ∨ n = neg₂ G π) :
+     ActualGrid.total m.layout π n ≤ Real.sqrt (8*m.S*centralEnergy m.layout π) + 2*0.71 + 2*2.2 := by
+-  have hE : 0 < centralEnergy m.layout π := (by norm_num : (0:ℝ) < 3/10^10).trans
++  have hE : 0 < centralEnergy m.layout π := (by norm_num : (0:ℝ) < 7.5/10^10).trans
+     (central_energy m.layout π)
+   have h := optimize hE (common_parameter m.layout π n hn)
+   rw [S_model] at h
+--- a/QuantBridge.lean
++++ b/QuantBridge.lean
+@@ -31,7 +31,7 @@
+     a.degrees.dP a.degrees.dQ n v.sizes
+   obtain ⟨t⟩ := v.estimates π sz rep err
+   have gap := Disc.central_energy m.layout π
+-  have he := le_trans (by norm_num : (0:ℝ) ≤ 3/10^10) gap.le
++  have he := le_trans (by norm_num : (0:ℝ) ≤ 7.5/10^10) gap.le
+   have budget := Vector.path_budget_of_tests G π err v.labels hs he t.posΔ
+     t.posI t.posB t.posT t.sizeT (Moment.actual_kernel 100).2.1.le
+     (ActualGrid.failures_tail m.layout π) t.far a.degrees.dQ rep t.energy t.signed
+@@ -72,7 +72,7 @@
+ 
+ theorem unit_distance_explicit_of_estimates (H : IntegratedEstimates) :
+     ∃ A : ℝ, 0 < A ∧ ∀ P : Finset ℂ, (unitCount P : ℝ) ≤
+-      A * (P.card : ℝ)^((4:ℝ)/3-1/(3.375*10^149)) :=
++      A * (P.card : ℝ)^((4:ℝ)/3-1/(2.7*10^138)) :=
+   unit_of_appendix (finite_quantitative_of_estimates H)
+ 
+ end RichCircles.Quant
+--- a/QuantCheck.lean
++++ b/QuantCheck.lean
+@@ -7,10 +7,10 @@
+ 
+ /-- All centres, including those outside P. -/
+ theorem rich_unit_circles (P : Finset ℂ) (k : ℕ) (hk : 2 ≤ k)
+-    (hr : (k : ℝ) ≤ (P.card : ℝ)^((1:ℝ)/(6*(5*10^48)^3))) :
++    (hr : (k : ℝ) ≤ (P.card : ℝ)^((1:ℝ)/(6*(10^45)^3))) :
+     {q : ℂ | k ≤ (P.filter (fun p => dist p q = 1)).card}.Finite ∧
+     ({q : ℂ | k ≤ (P.filter (fun p => dist p q = 1)).card}.ncard : ℝ) ≤
+-      4*(5*10^48)^210*(P.card : ℝ)^2 / (k : ℝ)^((151:ℝ)/50) :=
++      4*(10^45)^310*(P.card : ℝ)^2 / (k : ℝ)^((151:ℝ)/50) :=
+   quantitative_all_centres P k hk hr
+ 
+ /-- Unordered pairs. The unit distance condition excludes the diagonal. -/
+@@ -18,13 +18,13 @@
+     ∃ A : ℝ, 0 < A ∧ ∀ P : Finset ℂ,
+       ((P.sym2.filter (Sym2.lift ⟨fun x y => dist x y = 1,
+         by intro x y; dsimp; rw [dist_comm]⟩)).card : ℝ) ≤
+-        A * (P.card : ℝ)^((4:ℝ)/3 - 1/(3.375*10^149)) :=
++        A * (P.card : ℝ)^((4:ℝ)/3 - 1/(2.7*10^138)) :=
+   unit_distance_explicit
+ 
+ /-- Exact value of the numerical improvement. -/
+ theorem improved_exponent :
+     saving expo rangeStar = rangeStar/450 ∧
+-    rangeStar/450 = 1/(3.375*10^149) ∧
++    rangeStar/450 = 1/(2.7*10^138) ∧
+     rangeStar/450 = (4/3)*(rangeStar/600) ∧
+     rangeStar/600 < rangeStar/450 := by
+   norm_num [saving,expo,rangeStar,tStar]
+--- a/QuantComplete.lean
++++ b/QuantComplete.lean
+@@ -30,7 +30,7 @@
+ /-- The cardinality counts each unordered pair once. -/
+ theorem unit_distance_explicit :
+     ∃ A : ℝ, 0 < A ∧ ∀ P : Finset ℂ, (unitCount P : ℝ) ≤
+-      A * (P.card : ℝ)^((4:ℝ)/3-1/(3.375*10^149)) :=
++      A * (P.card : ℝ)^((4:ℝ)/3-1/(2.7*10^138)) :=
+   unit_distance_explicit_of_estimates integrated_estimates
+ 
+ end RichCircles.Quant
+--- a/QuantCross.lean
++++ b/QuantCross.lean
+@@ -86,7 +86,7 @@
+ 
+ /-- One common partition supplies both cross bounds, with the size and repeat
+ estimates needed in the same argument. -/
+-theorem cross_partition {N k S : ℝ} (hk : tStar^200 ≤ k) (hn : k^(6*tStar^3) ≤ N)
++theorem cross_partition {N k S : ℝ} (hk : tStar^300 ≤ k) (hn : k^(6*tStar^3) ≤ N)
+     (hp : N/k^4 ≤ G.dP) (hq : 10^90 ≤ G.dQ) (np : (Fintype.card P : ℝ) ≤ N)
+     (hs : 0 ≤ S) (a : TestSizes G ((S+1)/tau) (S+1) u v w)
+     (s : CrossTests G (S+1) u v f g) :
+@@ -94,8 +94,8 @@
+       (π.size : ℝ) / G.dP ≤ 1/10^90 ∧ TestErrors G π ((S+1)/tau) (S+1) u v w ∧
+       -cross G π u f ≤ 4*(6 + Real.sqrt 35 + 10)*(S+1) / Real.sqrt (tStar*tau) ∧
+       |cross G π w g| ≤ 160*(S+1)/Real.sqrt tStar ∧
+-      -2*cross G π u f - 4*cross G π w g ≤ 3*tau*(S+1) ∧
+-      -4*cross G π w g ≤ 3*tau*(S+1) := by
++      -2*cross G π u f - 4*cross G π w g ≤ (1.03/10^14)*(S+1) ∧
++      -4*cross G π w g ≤ (1.03/10^14)*(S+1) := by
+   obtain ⟨π,hπ,rep,e⟩ := three_tests G hk hn hp hq np a
+   obtain ⟨c,b⟩ := cross_bounds G π (by positivity) e s
+   exact ⟨π,hπ,rep,e,c,b,cross_cost hs c b⟩
+--- a/QuantCrossTests.lean
++++ b/QuantCrossTests.lean
+@@ -124,7 +124,7 @@
+   rw [← div_eq_inv_mul,div_le_iff₀ ha] at h
+   exact h.trans_eq (by ring)
+ 
+-theorem three_tests {N k T R : ℝ} (hk : tStar^200 ≤ k) (hn : k^(6*tStar^3) ≤ N)
++theorem three_tests {N k T R : ℝ} (hk : tStar^300 ≤ k) (hn : k^(6*tStar^3) ≤ N)
+     (hp : N/k^4 ≤ G.dP) (hq : 10^90 ≤ G.dQ) (np : (Fintype.card P : ℝ) ≤ N)
+     {u : P → H} {v : P → F} {w : P → B} (s : TestSizes G T R u v w) :
+     ∃ π : Partition Q, (π.size : ℝ) ≤ k^(5*tStar^3+1) ∧
+--- a/QuantDet.lean
++++ b/QuantDet.lean
+@@ -43,7 +43,7 @@
+     (hc : ∀ i j, Covers S (u i j))
+     (err : ∀ i j, (weights S).E (fun v =>
+       |log ((md v).ab (u i j)) - U i v + V j v|) ≤ E₀)
+-    {scale : ℝ} (hs : 50000 < scale) (he : E₀ ≤ 0.002 * scale)
++    {scale : ℝ} (hs : 50000 < scale) (he : E₀ ≤ 0.0027 * scale)
+     (high : ∀ i j, scale / 4 ≤ h (u i j)) : False := by
+   obtain ⟨i,j,small⟩ := sixAnchorsSharp hb det ch hu hc err
+   linarith only [high i j, small, hs, he]
+--- a/QuantDiscActual.lean
++++ b/QuantDiscActual.lean
+@@ -123,7 +123,7 @@
+ and quantile windows of radius padding 100. There is no lower bound
+ hypothesis on group sizes and no generic-position assumption. -/
+ theorem actual_energy :
+-    3/10^10 < (infLaw K).E (fun v => ∫ s in paddedWindow l π v,
++    7.5/10^10 < (infLaw K).E (fun v => ∫ s in paddedWindow l π v,
+       (l.rowGap π (.inl v) s + l.colGap π (.inl v) s)) := by
+   let μ := Edge.parallel (infLaw K) (incMass G)
+   have hu : μ.total = 1 := by
+@@ -150,7 +150,7 @@
+ def centralEnergy := (weights (l.sampler π).primes).E (fun u => ∫ s in fullWindow l π u,
+     (l.rowGap π u s + l.colGap π u s))
+ 
+-theorem central_energy : 3/10^10 < centralEnergy l π := by
++theorem central_energy : 7.5/10^10 < centralEnergy l π := by
+   have h0 (r : PartitionBits (P ⊕ Q)) : 0 ≤ GridPatterns.gap G π r :=
+     G.inc.nonneg (fun _ => sum_nonneg fun _ _ => sq_nonneg _)
+   apply (actual_energy l π).trans_le
+--- a/QuantDiscGroup.lean
++++ b/QuantDiscGroup.lean
+@@ -118,13 +118,13 @@
+   rw [A, bit_not hi, zero_mul]
+   exact add_nonneg (prob_nn _ _) (mul_nonneg (by norm_num) (Real.sqrt_nonneg _))
+ 
+-lemma transfer2 {e : Q → ℝ} (he : ∀ i, 0 ≤ e i) (hm : G.ν.E e ≤ 4/10^10)
++lemma transfer2 {e : Q → ℝ} (he : ∀ i, 0 ≤ e i) (hm : G.ν.E e ≤ 7.6/10^10)
+     (hz : ∀ i, band G.ν (G.p i) G.c (G.z i) (e i) 0.02)
+     (hw : ∀ i, band G.ν (G.p i) G.b (G.w i) (e i) 0.08) :
+-    G.close ≤ G.small + 67 * cost (4/10^10) := by
++    G.close ≤ G.small + 67 * cost (7.6/10^10) := by
+   have h := G.ν.mono fun i => G.close_one i (hz i) (hw i)
+   rw [G.ν.add,G.ν.const,G.unit,mul_one,G.ν.mul] at h
+-  have m : G.ν.E (fun i => cost (e i)) ≤ cost (4/10^10) := by
++  have m : G.ν.E (fun i => cost (e i)) ≤ cost (7.6/10^10) := by
+     apply Real.le_sqrt_of_sq_le
+     have cs := G.ν.cs (fun i => cost (e i))
+     rw [G.unit,one_mul] at cs
+@@ -138,12 +138,12 @@
+ /-- One group cannot have small mean discrepancy when the four indicated
+ bands are available at a normalized centre of low quantile. -/
+ theorem obstruction {e : Q → ℝ} (he : ∀ i, 0 ≤ e i) {i : Q} (hi : ‖G.c i‖ = 1)
+-    (hq : G.small ≤ 0.0006) (he0 : e i ≤ 1/10^6)
++    (hq : G.small ≤ 0.00078) (he0 : e i ≤ 1/10^6)
+     (hz0 : band G.ν (G.p i) G.c (G.z i) (e i) 0.06)
+     (hw0 : band G.ν (G.p i) G.b (G.w i) (e i) 0.035)
+     (hz : ∀ j, band G.ν (G.p j) G.c (G.z j) (e j) 0.02)
+     (hw : ∀ j, band G.ν (G.p j) G.b (G.w j) (e j) 0.08) :
+-    4/10^10 < G.ν.E e := by
++    7.6/10^10 < G.ν.E e := by
+   by_contra! hm
+   exact DiskComparison.impossible ⟨G.small,G.large,G.annulus,G.close,G.partition,hq,
+     G.transfer1 hi he0 hz0 hw0,G.transfer2 he hm hz hw,G.area_le⟩
+--- a/QuantDiscSelect.lean
++++ b/QuantDiscSelect.lean
+@@ -34,11 +34,11 @@
+ 
+ /-- Only strict rank below the selected radius is used. No splitting of tied
+ atoms, or exception for a large atom, is needed. -/
+-lemma select {e : Q → ℝ} (he : ∀ i, 0 ≤ e i) (hm : G.ν.E e ≤ 4/10^10)
+-    {T : Q → Prop} (ht : prob G.ν (fun i => ¬T i) < 0.0001) :
+-    ∃ i ∈ G.ν.set, T i ∧ e i ≤ 1/10^6 ∧ (G.normalize i).small ≤ 0.0006 := by
++lemma select {e : Q → ℝ} (he : ∀ i, 0 ≤ e i) (hm : G.ν.E e ≤ 7.6/10^10)
++    {T : Q → Prop} (ht : prob G.ν (fun i => ¬T i) < 0.00001) :
++    ∃ i ∈ G.ν.set, T i ∧ e i ≤ 1/10^6 ∧ (G.normalize i).small ≤ 0.00078 := by
+   let good := fun i => T i ∧ e i ≤ 1/10^6
+-  have hbad : prob G.ν (fun i => ¬ good i) ≤ 0.0006 := by
++  have hbad : prob G.ν (fun i => ¬ good i) ≤ 0.00078 := by
+     have hi (i : Q) : bit (¬good i) ≤ bit (¬T i) + 10^6 * e i := by
+       by_cases h : T i
+       · rw [bit_not (not_not.mpr h)]
+@@ -78,8 +78,8 @@
+   w : ∀ j, band G.ν (G.p j) (G.normalize i).b ((G.normalize i).w j) (e j) 0.08
+ 
+ theorem group_energy {e : Q → ℝ} (he : ∀ i, 0 ≤ e i)
+-    {T : Q → Prop} (ht : prob G.ν (fun i => ¬T i) < 0.0001)
+-    (hr : ∀ i ∈ G.ν.set, T i → G.Ready e i) : 4/10^10 < G.ν.E e := by
++    {T : Q → Prop} (ht : prob G.ν (fun i => ¬T i) < 0.00001)
++    (hr : ∀ i ∈ G.ν.set, T i → G.Ready e i) : 7.6/10^10 < G.ν.E e := by
+   by_contra! hm
+   obtain ⟨i,hi,hT,he0,hq⟩ := G.select he hm ht
+   have h := hr i hi hT
+@@ -94,21 +94,21 @@
+     (he : ∀ i j, 0 ≤ e i j)
+     (ht : μ.E (fun i => prob (G i).ν (fun j => ¬T i j)) ≤ 2*tau)
+     (hr : ∀ i ∈ μ.set, ∀ j ∈ (G i).ν.set, T i j → (G i).Ready (e i) j) :
+-    3/10^10 < μ.E (fun i => (G i).ν.E (e i)) := by
++    7.5/10^10 < μ.E (fun i => (G i).ν.E (e i)) := by
+   let a := fun i => prob (G i).ν (fun j => ¬T i j)
+   let b := fun i => (G i).ν.E (e i)
+-  have h : μ.total ≤ μ.E (fun i => 10^4*a i + (10^10/4)*b i) := by
++  have h : μ.total ≤ μ.E (fun i => 10^5*a i + (10^10/7.6)*b i) := by
+     refine sum_le_sum fun i hi => mul_le_mul_of_nonneg_left ?_ (μ.pos i)
+-    change (1:ℝ) ≤ 10^4*a i + (10^10/4)*b i
++    change (1:ℝ) ≤ 10^5*a i + (10^10/7.6)*b i
+     have ha : 0 ≤ a i := prob_nn _ _
+     have hb : 0 ≤ b i := (G i).ν.nn (he i)
+-    rcases lt_or_ge (a i) 0.0001 with hs|hs
+-    · have hg : 4/10^10 < b i := (G i).group_energy (he i) (T := T i) hs (hr i hi)
++    rcases lt_or_ge (a i) 0.00001 with hs|hs
++    · have hg : 7.6/10^10 < b i := (G i).group_energy (he i) (T := T i) hs (hr i hi)
+       linarith only [hg,ha]
+     linarith only [hs,hb]
+   rw [hμ,μ.add,μ.mul,μ.mul] at h
+   change μ.E a ≤ 2*tau at ht
+-  change 3/10^10 < μ.E b
++  change 7.5/10^10 < μ.E b
+   unfold tau at ht
+   linarith only [ht,h]
+ 
+--- a/QuantDiscWindow.lean
++++ b/QuantDiscWindow.lean
+@@ -140,7 +140,7 @@
+     (G : ∀ i, GroupData (Q i) (X i)) (W : I → Set ℝ) (d : ∀ i, Q i → ℝ → ℝ)
+     (w : ∀ i, (G i).Window (W i) (d i))
+     (ht : μ.E (fun i => prob (G i).ν (fun j => ¬(G i).padded (W i) j)) ≤ 2*tau) :
+-    3/10^10 < μ.E (fun i => (G i).ν.E (fun j => ∫ s in W i, d i j s)) :=
++    7.5/10^10 < μ.E (fun i => (G i).ν.E (fun j => ∫ s in W i, d i j s)) :=
+   energy μ hμ G _ (fun i => (G i).padded (W i))
+     (fun i j => integral_nonneg (w i |>.pos j)) ht
+     (fun i _ _ _ h => (G i).ready (w i) h)
+--- a/QuantExplicit.lean
++++ b/QuantExplicit.lean
+@@ -10,14 +10,14 @@
+ 
+ def expo : ℝ := 151/50
+ def rangeStar : ℝ := 1/(6*tStar^3)
+-def coeffStar : ℝ := 4*tStar^210
+-def powerStar : ℝ := 1/(3375*10^146)
++def coeffStar : ℝ := 4*tStar^310
++def powerStar : ℝ := 1/(27*10^137)
+ 
+ lemma range_pos : 0 < rangeStar := by norm_num [rangeStar,tStar]
+ lemma range_limit : rangeStar < 1 / expo := by norm_num [rangeStar,tStar,expo]
+ 
+ theorem exact_gain :
+-    saving expo rangeStar = powerStar ∧ powerStar = 1/(3.375*10^149) ∧
++    saving expo rangeStar = powerStar ∧ powerStar = 1/(2.7*10^138) ∧
+       powerStar = (4/3)*(rangeStar/600) ∧ 0 < powerStar := by
+   norm_num [saving,expo,rangeStar,tStar,powerStar]
+ 
+@@ -30,7 +30,7 @@
+ /-- No assumption on any decomposition or on the unit graph. The only
+ premise of this implication is the precise Appendix A incidence theorem. -/
+ theorem unit_of_appendix (h : FiniteBound expo rangeStar coeffStar) :
+-    UnitBound (1/(3.375*10^149)) := by
++    UnitBound (1/(2.7*10^138)) := by
+   rw [← exact_gain.2.1, ← exact_gain.1]
+   exact transfer (by unfold coeffStar tStar; positivity) range_pos
+     (by norm_num [expo]) (by norm_num [expo]) range_limit h
+--- a/QuantGroups.lean
++++ b/QuantGroups.lean
+@@ -70,7 +70,7 @@
+   rw [←centre_mean G (fun q => ‖mean G r q - conditional G π (mean G r) (π.tag q)‖^2)]
+   exact G.μ.mono (fun p => groupMean_best G π p _ (conditional G π (mean G r)))
+ 
+-theorem group_partition {N k : ℝ} (hk : tStar^200 ≤ k) (hn : k^(6*tStar^3) ≤ N)
++theorem group_partition {N k : ℝ} (hk : tStar^300 ≤ k) (hn : k^(6*tStar^3) ≤ N)
+     (hp : N/k^4 ≤ G.dP) (hq : 10^90 ≤ G.dQ) (np : (Fintype.card P : ℝ) ≤ N)
+     (r : P → H) (hr : ∀ p, ‖r p‖ ≤ 10^31) (ha : energy G r ≤ 3) :
+     ∃ π : Partition Q, (π.size : ℝ) ≤ k^(5*tStar^3+1) ∧
+@@ -79,7 +79,7 @@
+   have h : 10^90 ≤ k := by
+     have t : (1:ℝ) ≤ tStar := by norm_num [tStar]
+     exact le_trans (by norm_num [tStar] : (10:ℝ)^90 ≤ tStar^2)
+-      ((pow_le_pow_right₀ t (by decide : 2 ≤ (200:ℕ))).trans hk)
++      ((pow_le_pow_right₀ t (by decide : 2 ≤ (300:ℕ))).trans hk)
+   refine ⟨p,sz, rep.trans ?_,(error_le _ _ _).trans err⟩
+   calc
+     _ ≤ k^(-(1:ℝ)) := Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num [tStar])
+--- a/QuantNumBase.lean
++++ b/QuantNumBase.lean
+@@ -20,9 +20,9 @@
+ namespace RichCircles.Quant
+ set_option maxHeartbeats 800000
+ 
+-def tau : ℝ := 1 / 10^15
++def tau : ℝ := 3 / 10^13
+ def sigma : ℝ := 1 / 10^60
+-def tStar : ℝ := 5 * 10^48
++def tStar : ℝ := 10^45
+ def gamma : ℝ := 33 / 100
+ 
+ lemma tau_pos : 0 < tau := by norm_num [tau]
+@@ -100,14 +100,14 @@
+     (h : a^33 ≤ b^100) : a^gamma ≤ b := by
+   simpa only [gamma,Nat.cast_ofNat] using ratpow_le ha hb (by norm_num : 0 < (100:ℕ)) h
+ 
+-lemma tau_power : tau^gamma ≤ 1.13 / 10^5 :=
++lemma tau_power : tau^gamma ≤ 7.4 / 10^5 :=
+   pow_gamma_le tau_pos.le (by norm_num) (by norm_num [tau])
+ 
+ lemma sigma_power : sigma^gamma ≤ 1.6 / 10^20 :=
+   pow_gamma_le sigma_pos.le (by norm_num) (by norm_num [sigma])
+ 
+ lemma gamma_bounds {θ : ℝ} (hl : sigma ≤ θ) (hu : θ ≤ tau) :
+-    1 / 10^20 ≤ θ^gamma ∧ θ^gamma ≤ 1.13 / 10^5 := by
++    1 / 10^20 ≤ θ^gamma ∧ θ^gamma ≤ 7.4 / 10^5 := by
+   have hp := sigma_pos.trans_le hl
+   refine ⟨le_trans ?_ (Real.rpow_le_rpow sigma_pos.le hl gamma_pos.le),
+     (Real.rpow_le_rpow hp.le hu gamma_pos.le).trans tau_power⟩
+@@ -126,7 +126,7 @@
+   obtain ⟨hb,ht⟩ := gamma_bounds hθ hθ'
+   have hpos : 0 ≤ f+ι := by positivity
+   by_cases h : ι ≤ f
+-  · have h16 : ℓ^gamma ≤ 3 * (1.13/10^5) := by
++  · have h16 : ℓ^gamma ≤ 3 * (7.4/10^5) := by
+       have h0 := Real.rpow_le_rpow hl (show ℓ ≤ 16*θ by linarith) gamma_pos.le
+       rw [Real.mul_rpow (by norm_num) hp.le] at h0
+       exact h0.trans (mul_le_mul (pow_gamma_le (by norm_num) (by norm_num) (by norm_num))
+@@ -149,13 +149,13 @@
+ 
+ lemma cF_bound {S I cF : ℝ} (hS : 0 ≤ S) (hi : 0 ≤ I) (hi' : I ≤ 5*tau)
+     (hc : cF ≤ 1.3*sigma^gamma*(S+I)+16*I) :
+-    cF ≤ (3/10^20)*(S+1) + 9/10^14 := by
++    cF ≤ (3/10^20)*(S+1) + 2.41/10^11 := by
+   unfold tau at hi'
+   linarith only [hc,hi',hS,mul_le_mul_of_nonneg_right sigma_power (add_nonneg hS hi)]
+ 
+ lemma cR_bound {S I cR : ℝ} (hS : 50000 < S) (hi : 0 ≤ I) (hi' : I ≤ 5*tau)
+     (hc : cR ≤ 1.3*tau^gamma*(S+I)+16*I) :
+-    cR < 0.74*(S/50000) := by
++    cR < 4.9*(S/50000) := by
+   unfold tau at hi'
+   linarith only [hc,hi',hS,mul_le_mul_of_nonneg_right tau_power
+     (show 0 ≤ S+I by linarith)]
+--- a/QuantNumBudget.lean
++++ b/QuantNumBudget.lean
+@@ -12,10 +12,10 @@
+     Real.sqrt ((η + 3/tStar)*A) + 1/tStar < 4/Real.sqrt tStar := by
+   have m : (η + 3/tStar)*A ≤ (1/10^90+3/tStar)*3 :=
+     mul_le_mul (add_le_add_left hη _) hA' hA (by unfold tStar; positivity)
+-  have h1 : Real.sqrt ((η + 3/tStar)*A) < 1.5/10^24 := by
++  have h1 : Real.sqrt ((η + 3/tStar)*A) < 9.5/10^23 := by
+     exact (Real.sqrt_lt' (by norm_num)).mpr (m.trans_lt (by norm_num [tStar]))
+-  have h2 : Real.sqrt tStar ≤ 2.5*10^24 := by norm_num [Real.sqrt_le_iff,tStar]
+-  have h3 : (1.6:ℝ)/10^24 ≤ 4/Real.sqrt tStar := by
++  have h2 : Real.sqrt tStar ≤ 3.2*10^22 := by norm_num [Real.sqrt_le_iff,tStar]
++  have h3 : (1:ℝ)/10^22 ≤ 4/Real.sqrt tStar := by
+     rw [le_div_iff₀ (by unfold tStar; positivity)]
+     linarith only [h2]
+   unfold tStar at *
+@@ -27,15 +27,15 @@
+   norm_num [tau,sigma]
+ 
+ lemma sqrt35 : Real.sqrt 35 ≤ 6 := by norm_num [Real.sqrt_le_iff]
+-lemma sqrt_t_star : (2:ℝ)*10^24 ≤ Real.sqrt tStar :=
++lemma sqrt_t_star : (3:ℝ)*10^22 ≤ Real.sqrt tStar :=
+   Real.le_sqrt_of_sq_le (by norm_num [tStar])
+-lemma sqrt_t_tau : (7:ℝ)*10^16 ≤ Real.sqrt (tStar*tau) :=
++lemma sqrt_t_tau : (1.72:ℝ)*10^16 ≤ Real.sqrt (tStar*tau) :=
+   Real.le_sqrt_of_sq_le (by norm_num [tStar,tau])
+ 
+ lemma cross_cost {S bC bB : ℝ} (hS : 0 ≤ S)
+     (hc : -bC ≤ 4*(6+Real.sqrt 35+10)*(S+1)/Real.sqrt (tStar*tau))
+     (hb : |bB| ≤ 160*(S+1)/Real.sqrt tStar) :
+-    -2*bC - 4*bB ≤ 3*tau*(S+1) ∧ -4*bB ≤ 3*tau*(S+1) := by
++    -2*bC - 4*bB ≤ (1.03/10^14)*(S+1) ∧ -4*bB ≤ (1.03/10^14)*(S+1) := by
+   have hs : 0 ≤ S+1 := by positivity
+   have h1 := hc.trans (div_le_div₀ (by positivity)
+     (show 4*(6+Real.sqrt 35+10)*(S+1) ≤ 4*(6+6+10)*(S+1) by
+@@ -43,7 +43,6 @@
+     (by norm_num) sqrt_t_tau)
+   have h2 := (neg_le_abs bB).trans (hb.trans
+     (div_le_div_of_nonneg_left (by positivity) (by norm_num) sqrt_t_star))
+-  unfold tau
+   constructor <;> linarith only [h1,h2,hS]
+ 
+ lemma repeat_cost {η ρ T S I : ℝ} (hη : η ≤ 1/10^90) (hρ : ρ ≤ 1/10^90)
+@@ -81,8 +80,8 @@
+ variable {S E Δ L I : ℝ}
+ 
+ theorem PathBudget.absorb (p : PathBudget S E Δ L I) :
+-    E+Δ ≤ 4*tau*(S+1)+1/10^11 ∧
+-    L ≤ 4*p.beta+4*tau*(S+1)+1/10^11 := by
++    E+Δ ≤ (1.04/10^14)*(S+1)+2.12/10^10 ∧
++    L ≤ 4*p.beta+(1.04/10^14)*(S+1)+2.12/10^10 := by
+   obtain ⟨h1,h2⟩ := cross_cost p.posS p.crossC p.crossB
+   have h3 := cF_bound p.posS p.posI p.tail p.overlap
+   have h4 := p.energy
+@@ -90,16 +89,14 @@
+   unfold tau at *
+   constructor <;> linarith only [h1,h2,h3,h4,h5,p.posS,p.posΔ,p.posB,p.repeated]
+ 
+-theorem PathBudget.growth (p : PathBudget S E Δ L I) (hE : 3/10^10 < E) :
++theorem PathBudget.growth (p : PathBudget S E Δ L I) (hE : 7.5/10^10 < E) :
+     50000 < S := by
+   have h := p.absorb.1
+-  unfold tau at h
+   linarith only [hE,h,p.posΔ]
+ 
+ theorem PathBudget.scaled (p : PathBudget S E Δ L I) (hs : 50000 < S) :
+-    E+Δ < (4/10^10)*(S/50000) ∧ L < 1.6*(S/50000) := by
++    E+Δ < (7.6/10^10)*(S/50000) ∧ L < 1.6*(S/50000) := by
+   obtain ⟨h1,h2⟩ := p.absorb
+-  unfold tau at h1 h2
+   constructor <;> linarith only [h1,h2,p.mean,hs]
+ 
+ end RichCircles.Quant
+--- a/QuantNumConclusion.lean
++++ b/QuantNumConclusion.lean
+@@ -36,7 +36,7 @@
+   rcases hy with rfl|rfl <;> rcases hy' with rfl|rfl <;>
+     rcases hr with rfl|rfl <;> rcases hc with rfl|rfl <;> norm_num
+ 
+-lemma negative_score {S E : ℝ} (hs : 50000 < S) (he : E ≤ (4/10^10)*(S/50000)) :
++lemma negative_score {S E : ℝ} (hs : 50000 < S) (he : E ≤ (7.6/10^10)*(S/50000)) :
+     Real.sqrt (8*S*E) + 2*0.71+2*2.2 < 6*(S/50000) := by
+   have h := mul_le_mul_of_nonneg_left he (show 0 ≤ 8*S by linarith)
+   have hv : Real.sqrt (8*S*E) ≤ 0.02*(S/50000) := by
+@@ -66,7 +66,7 @@
+ structure Conclusion (S SR cR D1 neg1 neg2 : ℝ) : Prop where
+   growth : 50000 < S
+   most : 0.82*S < SR
+-  overlap : cR < 0.74*(S/50000)
++  overlap : cR < 4.9*(S/50000)
+   turns : D1 < 63*(S/50000)
+   negative : neg1 ≤ 6*(S/50000) ∧ neg2 ≤ 6*(S/50000)
+ 
+@@ -74,12 +74,12 @@
+ and the individual score estimates, perform all numerical substitutions. -/
+ theorem numerical_conclusion {S SR cR D1 neg1 neg2 E Δ L I : ℝ}
+     (p : PathBudget S E Δ L I)
+-    (gap : 3/10^10 < E)
++    (gap : 7.5/10^10 < E)
+     (q : ScoreInputs S SR cR D1 neg1 neg2 E Δ L I) :
+     Conclusion S SR cR D1 neg1 neg2 := by
+   have hs := p.growth gap
+   obtain ⟨e,l⟩ := p.scaled hs
+-  have hn := negative_score hs (show E ≤ (4/10^10)*(S/50000) by linarith only [e,p.posΔ])
++  have hn := negative_score hs (show E ≤ (7.6/10^10)*(S/50000) by linarith only [e,p.posΔ])
+   have h1 := q.n1.trans hn.le
+   have h2 := q.n2.trans hn.le
+   have ha : q.abs1 < 20*(S/50000) := by
+--- a/QuantNumDisk.lean
++++ b/QuantNumDisk.lean
+@@ -9,8 +9,8 @@
+ /-! ## A.6. The numerical contradiction between the two estimates on close pairs. -/
+ 
+ lemma markov_scales :
+-    3/4 + 2*tau/0.0001 < 1 ∧
+-    (0.0001:ℝ) + (4/10^10)/(1/10^6) < 0.0006 := by norm_num [tau]
++    7.5/7.6 + 2*tau/0.00001 < 1 ∧
++    (0.00001:ℝ) + (7.6/10^10)/(1/10^6) < 0.00078 := by norm_num [tau]
+ 
+ lemma radii :
+     0.8 + 2*Real.sqrt 2 * 0.06 < 1 ∧
+@@ -43,7 +43,7 @@
+   linarith only [Real.log_two_gt_d9]
+ 
+ lemma pair_error :
+-    0.0006 + 67 * Real.sqrt ((4/10^10)/Real.log 2) < 0.0023 := by
++    0.00078 + 67 * Real.sqrt ((7.6/10^10)/Real.log 2) < 0.00301 := by
+   rw [← lt_sub_iff_add_lt', ← lt_div_iff₀' (by norm_num : (0:ℝ)<67),
+     Real.sqrt_lt' (by norm_num), div_lt_iff₀ log_two_pos]
+   linarith only [Real.log_two_gt_d9]
+@@ -58,22 +58,22 @@
+   annulus : ℝ
+   close : ℝ
+   partition : small + large + annulus = 1
+-  quantile : small ≤ 0.0006
++  quantile : small ≤ 0.00078
+   transfer1 : large ≤ small + 51 * Real.sqrt ((1/10^6)/Real.log 2)
+-  transfer2 : close ≤ small + 67 * Real.sqrt ((4/10^10)/Real.log 2)
++  transfer2 : close ≤ small + 67 * Real.sqrt ((7.6/10^10)/Real.log 2)
+   area : (0.19*annulus)^2 ≤ 3.19^2*close
+ 
+ lemma DiskComparison.impossible (d : DiskComparison) : False := by
+   have ha : 0.93 < d.annulus := by
+     linarith only [d.partition,d.quantile,d.transfer1,annulus_error]
+-  have hc : d.close < 0.0023 := by
++  have hc : d.close < 0.00301 := by
+     linarith only [d.quantile,d.transfer2,pair_error]
+-  have hb : 0.003 < d.close := by
++  have hb : 0.00302 < d.close := by
+     linarith only [d.area, pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 0.93) ha.le 2]
+   linarith
+ 
+-lemma discrepancy_gap {E : ℝ} (select : E ≤ 3 / 10^10 → Nonempty DiskComparison) :
+-    3/10^10 < E := by
++lemma discrepancy_gap {E : ℝ} (select : E ≤ 7.5 / 10^10 → Nonempty DiskComparison) :
++    7.5/10^10 < E := by
+   by_contra! h
+   obtain ⟨d⟩ := select h
+   exact d.impossible
+--- a/QuantNumGraph.lean
++++ b/QuantNumGraph.lean
+@@ -64,13 +64,13 @@
+   rw [← mul_assoc,e,← mul_div_assoc,mul_one] at h3
+   exact h3
+ 
+-lemma large_k {k : ℝ} (h : tStar^200 ≤ k) :
++lemma large_k {k : ℝ} (h : tStar^300 ≤ k) :
+     10^90 ≤ k^(0.01:ℝ) / 2^11 := by
+   have ht : 0 < tStar := by norm_num [tStar]
+   have hl := Real.rpow_le_rpow (by positivity) h (by norm_num : (0:ℝ) ≤ 0.01)
+   rw [←Real.rpow_natCast_mul ht.le,
+-    show ((200:ℕ):ℝ)*0.01 = 2 by norm_num,Real.rpow_two] at hl
+-  exact le_trans (by norm_num [tStar] : (10:ℝ)^90 ≤ tStar^2 / 2^11)
++    show ((300:ℕ):ℝ)*0.01 = 3 by norm_num,Real.rpow_ofNat] at hl
++  exact le_trans (by norm_num [tStar] : (10:ℝ)^90 ≤ tStar^3 / 2^11)
+     (div_le_div_of_nonneg_right hl (by norm_num))
+ 
+ namespace MaxGraph
+@@ -173,7 +173,7 @@
+   maximal : Pick.Maximal (G j).edge j.A j.C gamma
+   model : Nonempty (Reduction.Model (G j))
+ 
+-theorem bounds (e : X.many 3.02) (hk : tStar^200 ≤ X.k) : Bounds j := by
++theorem bounds (e : X.many 3.02) (hk : tStar^300 ≤ X.k) : Bounds j := by
+   have h := (large_k hk).trans (centers j e)
+   have h' : 2^24 ≤ (G j).dQ := le_trans (by norm_num : (2:ℝ)^24 ≤ 10^90) h
+   exact ⟨h,points j e (le_trans (by norm_num : (1:ℝ) ≤ 2^24) h'),
+--- a/QuantNumInput.lean
++++ b/QuantNumInput.lean
+@@ -18,7 +18,7 @@
+ 
+ lemma coeff_ge : 1 ≤ coeffStar := by
+   have h : 1 ≤ tStar := by norm_num [tStar]
+-  have e : 1 ≤ tStar^210 := one_le_pow₀ h
++  have e : 1 ≤ tStar^310 := one_le_pow₀ h
+   unfold coeffStar
+   linarith only [e]
+ 
+@@ -35,25 +35,25 @@
+   linarith only [hh]
+ 
+ lemma small_rich (P Q : Finset ℂ) {k : ℕ} (hk : 2 ≤ k)
+-    (rich : ∀ q ∈ Q, Rich P k q) (small : (k:ℝ) ≤ tStar^200) :
++    (rich : ∀ q ∈ Q, Rich P k q) (small : (k:ℝ) ≤ tStar^300) :
+     (Q.card:ℝ) * (k:ℝ)^expo ≤ coeffStar * (P.card:ℝ)^2 := by
+   have ht : 1 ≤ tStar := by norm_num [tStar]
+   have h : 0 < tStar := by linarith
+   have hk' : (0:ℝ) < k := by exact_mod_cast (show 0 < k by omega)
+-  have e : (k:ℝ)^(expo-2) ≤ tStar^210 := by
++  have e : (k:ℝ)^(expo-2) ≤ tStar^310 := by
+     apply le_trans (Real.rpow_le_rpow hk'.le small (by norm_num [expo] : 0 ≤ expo-2))
+     rw [← Real.rpow_natCast_mul h.le,← Real.rpow_natCast]
+     exact Real.rpow_le_rpow_of_exponent_le ht (by norm_num [expo])
+   calc
+     _ = (Q.card:ℝ)*(k:ℝ)^2 * (k:ℝ)^(expo-2) := by
+       rw [mul_assoc,← Real.rpow_two,← Real.rpow_add hk',add_sub_cancel]
+-    _ ≤ 4*(P.card:ℝ)^2 * tStar^210 :=
++    _ ≤ 4*(P.card:ℝ)^2 * tStar^310 :=
+       mul_le_mul (pair_rich P Q hk rich) e (by positivity) (by positivity)
+     _ = _ := by unfold coeffStar; ring
+ 
+ /-- Data supplied by an actual violation in the large-k range. -/
+ structure Candidate (X : Pick.Input) (j : Pick.Choice X selector) : Prop where
+-  rich : tStar^200 ≤ X.k
++  rich : tStar^300 ≤ X.k
+   range : X.k^(6*tStar^3) ≤ X.N
+   many : X.many 3.02
+   degrees : MaxGraph.Bounds j
+@@ -64,7 +64,7 @@
+     (rich : ∀ q ∈ t, Rich s k q)
+     (bad : coeffStar*(s.card:ℝ)^2 < (t.card:ℝ)*(k:ℝ)^expo) :
+     ∃ (X : Pick.Input) (j : Pick.Choice X selector), Candidate X j := by
+-  have large : tStar^200 ≤ (k:ℝ) :=
++  have large : tStar^300 ≤ (k:ℝ) :=
+     le_of_not_gt fun h => bad.not_ge (small_rich s t hk rich h.le)
+   have a : 0 < (t.card:ℝ)*(k:ℝ)^expo :=
+     lt_of_le_of_lt (mul_nonneg (zero_le_one.trans coeff_ge) (sq_nonneg _)) bad
+--- a/QuantRotation.lean
++++ b/QuantRotation.lean
+@@ -58,9 +58,9 @@
+   R : P × Q → ℝ
+   negative : G.inc.E (fun e => max 0 (-W e)) ≤ N₁
+   nn : ∀ e, 0 ≤ R e
+-  rest : G.inc.E R ≤ 5*(S/50000)
++  rest : G.inc.E R ≤ 21*(S/50000)
+   restore : ∀ e, W e ≤ fluct G X Y e + R e
+-  reverse : -N₂ ≤ 2*(G.κ.E Y-G.μ.E X) + 5*(S/50000)
++  reverse : -N₂ ≤ 2*(G.κ.E Y-G.μ.E X) + 21*(S/50000)
+   predicted : |G.μ.E X+G.κ.E Y-SR| ≤ 2*(cR+I)
+ 
+ variable {G} {S SR cR I D₁ N₁ N₂ : ℝ} {X : P → ℝ} {Y : Q → ℝ}
+@@ -68,8 +68,8 @@
+ 
+ theorem comparison_bounds (l : Binary G) (c : Conclusion S SR cR D₁ N₁ N₂)
+     (b : Comparison G S SR cR I N₁ N₂ X Y) (hi : I ≤ 5*tau) :
+-    |G.μ.E X-G.κ.E Y| ≤ 6*(S/50000) ∧ |G.μ.E X-SR/2| ≤ 5*(S/50000) ∧
+-    (first G).E (fun i => |mid X i-G.μ.E X|) ≤ 800*(S/50000) := by
++    |G.μ.E X-G.κ.E Y| ≤ 14*(S/50000) ∧ |G.μ.E X-SR/2| ≤ 21*(S/50000) ∧
++    (first G).E (fun i => |mid X i-G.μ.E X|) ≤ 1950*(S/50000) := by
+   have h := G.inc.mono (f:=fun e => -(1:ℝ)*fluct G X Y e)
+     (g:=fun e => max 0 (-b.W e)+b.R e)
+     (fun e => by linarith only [b.restore e,le_max_right (0:ℝ) (-b.W e)])
+@@ -78,8 +78,8 @@
+   have h2 := c.negative.2
+   have s := c.growth
+   have h3 := b.reverse
+-  have ha : G.μ.E X - G.κ.E Y ≤ 5.5*(S/50000) := by linarith only [h3,h2]
+-  have hb : -(5.5*(S/50000)) ≤ G.μ.E X-G.κ.E Y := by
++  have ha : G.μ.E X - G.κ.E Y ≤ 13.5*(S/50000) := by linarith only [h3,h2]
++  have hb : -(13.5*(S/50000)) ≤ G.μ.E X-G.κ.E Y := by
+     linarith only [h,h1,b.negative,b.rest]
+   have g := G.inc.mono (f:=fun e => |fluct G X Y e|)
+     (g:=fun e => fluct G X Y e + 2*(max 0 (-b.W e)+b.R e))
+@@ -88,7 +88,7 @@
+       constructor <;> linarith only [b.restore e,le_max_right (0:ℝ) (-b.W e),
+         le_max_left (0:ℝ) (-b.W e),b.nn e])
+   rw [Law.add,Law.scale,Law.add,fluct_mean] at g
+-  have hz : G.inc.E (fun e => |fluct G X Y e|) ≤ 33*(S/50000) := by
++  have hz : G.inc.E (fun e => |fluct G X Y e|) ≤ 81*(S/50000) := by
+     linarith only [g,b.rest,h1,b.negative,ha]
+   refine ⟨abs_le.mpr ⟨by linarith only [hb,s],by linarith only [ha,s]⟩,?_,?_⟩
+   · have v := abs_le.mp b.predicted
+@@ -99,7 +99,7 @@
+ 
+ 
+ def usable (S : ℝ) (h e : Path P Q → ℝ) (x : P) (q : Q) (r : P) :=
+-  S/4 ≤ h ((r,q),x) ∧ e ((r,q),x) ≤ 0.002*S
++  S/4 ≤ h ((r,q),x) ∧ e ((r,q),x) ≤ 0.0027*S
+ 
+ theorem usable_probability (l : Binary G) (c : Conclusion S SR cR D₁ N₁ N₂)
+     (b : Comparison G S SR cR I N₁ N₂ X Y) (hi : I ≤ 5*tau)
+@@ -112,38 +112,38 @@
+   obtain ⟨m,w,t⟩ := comparison_bounds l c b hi
+   unfold tau at hi
+   have big := c.growth
+-  have he : (first G).E e ≤ 68*(S/50000) := by
++  have he : (first G).E e ≤ 83*(S/50000) := by
+     linarith only [pred,c.turns,c.overlap,hi,big]
+   have ma := (first G).mono (f:=fun i => |h i-mid X i|)
+     (g:=fun i => e i+mid X i-h i) (fun i => by
+       rw [abs_le]
+       constructor <;> linarith only [nn i,upper i])
+   rw [Law.sub,Law.add,mid_mean] at ma
+-  have me : (first G).E (fun i => |h i-mid X i|) ≤ 80*(S/50000) := by
++  have me : (first G).E (fun i => |h i-mid X i|) ≤ 111*(S/50000) := by
+     linarith only [ma,lower,c.overlap,hi,big,(abs_le.mp m).2,he]
+   have mh := (first G).mono (fun i =>
+     (abs_sub_le (h i) (mid X i) (SR/2)).trans
+       (add_le_add_right (abs_sub_le (mid X i) (G.μ.E X) (SR/2)) _))
+   rw [Law.add,Law.add,Law.const] at mh
+-  have mh' : (first G).E (fun i => |h i-SR/2|) ≤ 885*(S/50000) := by
++  have mh' : (first G).E (fun i => |h i-SR/2|) ≤ 2082*(S/50000) := by
+     linarith only [mh,t,w,me]
+   let f (i : Path P Q) := bit (usable S h e i.2 i.1.2 i.1.1)
+-  have mk := (first G).mono (f:=fun i => 8000*(S/50000)*(1-f i))
+-    (g:=fun i => 80*e i + |h i-SR/2|) (fun i => by
+-      by_cases good : S/4 ≤ h i ∧ e i ≤ 0.002*S
++  have mk := (first G).mono (f:=fun i => 16000*(S/50000)*(1-f i))
++    (g:=fun i => 120*e i + |h i-SR/2| + (SR/2-h i)) (fun i => by
++      by_cases good : S/4 ≤ h i ∧ e i ≤ 0.0027*S
+       · have hf : f i = 1 := bit_of good
+         rw [hf,sub_self,mul_zero]
+-        exact add_nonneg (mul_nonneg (by norm_num) (nn i)) (abs_nonneg _)
++        linarith only [nn i, le_abs_self (h i-SR/2)]
+       · have hf : f i = 0 := bit_not good
+         rw [hf]
+         by_cases z : S/4 ≤ h i
+         · have a := lt_of_not_ge (fun a => good ⟨z,a⟩)
+-          linarith only [a,abs_nonneg (h i-SR/2)]
++          linarith only [a,big,le_abs_self (h i-SR/2)]
+         · linarith only [lt_of_not_ge z,c.most,nn i,neg_le_abs (h i-SR/2)])
+-  rw [Law.scale,Law.sub,Law.const,Law.add,Law.scale] at mk
++  rw [Law.scale,Law.sub,Law.const,Law.add,Law.add,Law.scale,Law.sub,Law.const] at mk
+   change 0.2 ≤ (first G).E f
+   apply le_of_mul_le_mul_left _ (show 0 < S by linarith)
+-  linarith only [mk,he,mh',big]
++  linarith only [mk,he,mh',big,lower,c.overlap,hi,(abs_le.mp w).1,(abs_le.mp m).2]
+ 
+ end RichCircles.Quant
+ end
+--- a/QuantTable.lean
++++ b/QuantTable.lean
+@@ -60,7 +60,7 @@
+ 
+ lemma k_min : 100 ≤ X.k := by
+   have h : 100 ≤ tStar := by norm_num [tStar]
+-  exact h.trans ((le_self_pow₀ (by linarith) (show 200 ≠ (0:ℕ) by decide)).trans a.rich)
++  exact h.trans ((le_self_pow₀ (by linarith) (show 300 ≠ (0:ℕ) by decide)).trans a.rich)
+ 
+ lemma minimum : 8192 ≤ (MaxGraph.G j).dP := by
+   have h := a.k_min
+@@ -93,7 +93,7 @@
+     simp only [map_add,map_inv₀,map_ofNat,map_mul,map_sub] at t
+     exact t
+   exact sixAnchorsContradiction (U:=fun i : A => u i.val) (V:=fun j => u (b j))
+-    (E₀:=0.002*m.S) (b:=fun j => T.atP (b j)) (T.iz.comp ib) det ch
++    (E₀:=0.0027*m.S) (b:=fun j => T.atP (b j)) (T.iz.comp ib) det ch
+     (fun i l => ratio0 m _ _) (fun i l => cover m _ _)
+     (fun i l => (e i l).2.2.2) big le_rfl (fun i l => (e i l).2.2.1)
+ 
+--- a/QuantVector.lean
++++ b/QuantVector.lean
+@@ -12,17 +12,17 @@
+ 
+ namespace Vector
+ 
+-private lemma sizes {k : ℝ} (hk : tStar^200 ≤ k) :
++private lemma sizes {k : ℝ} (hk : tStar^300 ≤ k) :
+     0 < k ∧ tStar*10^31 + 1 ≤ k ∧ k^4*tStar^3 + 2 ≤ k^5 := by
+   have ht : 1 ≤ tStar := by norm_num [tStar]
+-  have h : tStar^4 ≤ k := (pow_le_pow_right₀ ht (by norm_num : 4 ≤ 200)).trans hk
++  have h : tStar^4 ≤ k := (pow_le_pow_right₀ ht (by norm_num : 4 ≤ 300)).trans hk
+   have h1 : 1 ≤ k := (one_le_pow₀ ht).trans h
+   refine ⟨zero_lt_one.trans_le h1,(by norm_num [tStar] : tStar*10^31+1 ≤ tStar^4).trans h,?_⟩
+   have hk' : tStar^3 + 2 ≤ k := (by norm_num [tStar] : tStar^3+2 ≤ tStar^4).trans h
+   have h4 : 1 ≤ k^4 := one_le_pow₀ h1
+   linarith only [h4,mul_le_mul_of_nonneg_left hk' (zero_le_one.trans h4)]
+ 
+-private lemma word_count {k : ℝ} {m B s : ℕ} (hk : tStar^200 ≤ k)
++private lemma word_count {k : ℝ} {m B s : ℕ} (hk : tStar^300 ≤ k)
+     (hm : (m : ℝ) = tStar^3) (hb : (B : ℝ) = tStar * 10^31)
+     (hs : (s : ℝ) ≤ k^4*tStar^3 + 2) :
+     ((B+1 : ℕ) : ℝ) * (s : ℝ)^m ≤ k^(5*tStar^3+1) := by
+@@ -59,7 +59,7 @@
+ 
+ /-- One partition for a whole Hilbert-space-valued point test. Its conditional
+ error is measured against the centre marginal of the edge distribution. -/
+-theorem vector_partition {N k : ℝ} (hk : tStar^200 ≤ k) (hn : k^(6*tStar^3) ≤ N)
++theorem vector_partition {N k : ℝ} (hk : tStar^300 ≤ k) (hn : k^(6*tStar^3) ≤ N)
+     (hp : N/k^4 ≤ G.dP) (hq : 10^90 ≤ G.dQ) (np : (Fintype.card P : ℝ) ≤ N)
+     (r : P → H) (hr : ∀ x, ‖r x‖ ≤ 10^31) (ha : energy G r ≤ 3) :
+     ∃ π : Partition Q, (π.size : ℝ) ≤ k^(5*tStar^3+1) ∧
+@@ -69,8 +69,8 @@
+   have hn' := lt_of_lt_of_le (by positivity : 0 < k^(6*tStar^3)) hn
+   have ht : 0 < tStar := by norm_num [tStar]
+   obtain ⟨X,D,hD,d,hX⟩ := directions G hn' hk' hp (by linarith only [hq]) np r _ ht
+-  let m : ℕ := (5*10^48)^3
+-  let B : ℕ := 5*10^48*10^31
++  let m : ℕ := (10^45)^3
++  let B : ℕ := 10^45*10^31
+   have hm : (m : ℝ) = tStar^3 := by norm_num [m,tStar]
+   have hb : (B : ℝ) = tStar*10^31 := by norm_num [B,tStar]
+   obtain ⟨tag,htg⟩ := rounded_list G d ht hm hb.ge hr
+--- /dev/null
++++ b/TestInit.lean
+@@ -0,0 +1,2 @@
++import Mathlib.NumberTheory.Height.NumberField
++#check Real.log

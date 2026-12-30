@@ -1,0 +1,9 @@
+Static project import index. No kernel or compiler invoked.
+Explicit Lake roots: 187 | local replay-list closure: 244
+Direct local import edges: 324
+Distinct direct external modules for replay-list files: 39
+QuantCheck transitively imports 242 of 244 local modules.
+Outside its imports but on the replay list: RichCircles, SquareExact
+PlainCheck transitively imports 140 of 244 local modules.
+This index tracks source import statements, not dependencies of individual theorem proofs.
+Index SHA-256: 98843b10cd6bc8e498b5ce60456964fff349d65abf22b318971d37525c7db092

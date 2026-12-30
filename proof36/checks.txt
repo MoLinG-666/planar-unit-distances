@@ -1,0 +1,21 @@
+§2 选图  11 项通过
+§3 网格与窗口  21 项通过
+§4–6 路径和编码  7 项通过
+§4–6 甲  20 项通过
+§4–6 乙  20 项通过
+§7 无穷处  4 项通过
+§8 有序三元组  6 项通过
+§9 分布  11 项通过
+§10 势差和截断  7 项通过
+§11–13 代数和分割  7 项通过
+合计 114 项通过。仅核对上述算术。
+Exact Dirichlet sum 323051315641/11812500000 <= 27.4
+20 delta = 0   degrees, leaves, depth (32, 10, 9, 6)
+20 delta = 5   degrees, leaves, depth (32, 10, 8, 5)
+20 delta = 11   degrees, leaves, depth (32, 10, 11, 6)
+20 delta = 20   degrees, leaves, depth (32, 10, 7, 4)
+Upper bound, sign -1  degrees, leaves, depth (8, 4, 1, 0)
+Upper bound, sign 1  degrees, leaves, depth (8, 4, 5, 4)
+All certificates passed.
+Integral via -phi Lap(phi) 323051315641/11812500000
+All transformed coefficients strictly positive [23232, 23232, 23232, 23232, 23232, 23232]

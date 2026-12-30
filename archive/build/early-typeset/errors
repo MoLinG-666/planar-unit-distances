@@ -1,0 +1,65 @@
+[WARNING] Could not convert TeX math 
+  a_{e,v}=-\log|d_e|_v,\quad Y_e(s)={\bf1}_{s<a_{e,v}},\quad
+  m_v=\min\{a:\Pr_\omega(a_{e,v}\le a)\ge1/2\},\quad
+  \zeta={\bf1}_{s<m_v}.
+  , rendering as TeX:
+  
+                     ^
+  unexpected control sequence \bf
+  expecting "%", "\\label", "\\tag", "\\nonumber", whitespace or "\\allowbreak"
+[WARNING] Could not convert TeX math \lambda^{\rm loss}_e, rendering as TeX:
+  \lambda^{\rm loss}_e
+               ^
+  unexpected control sequence \rm
+  expecting "%", "\\label", "\\tag", "\\nonumber", whitespace or "\\allowbreak"
+[WARNING] Could not convert TeX math 
+  \int \xi_e\le2.2,\quad
+  \int\Phi(e)^-\le\int\lambda^{\rm loss}_e\le.62,\quad
+  \int\Phi(e)=2\beta_0.
+  \qquad \text{(8)}
+  , rendering as TeX:
+  .2,\quad
+                     ^
+  unexpected control sequence \rm
+  expecting "%", "\\label", "\\tag", "\\nonumber", whitespace or "\\allowbreak"
+[WARNING] Could not convert TeX math 
+  Q_J(\mu)=\int_J {\mathbb E}_{\rm grid}\sum_B\mu(B)^2\,\frac{dl}{l}
+  , rendering as TeX:
+  
+                     ^
+  unexpected control sequence \rm
+  expecting "%", "\\label", "\\tag", "\\nonumber", whitespace or "\\allowbreak"
+[WARNING] Could not convert TeX math \|\mu\|_{\rm TV}\le 2, rendering as TeX:
+  \|\mu\|_{\rm TV}\le 2
+               ^
+  unexpected control sequence \rm
+  expecting "%", "\\label", "\\tag", "\\nonumber", whitespace or "\\allowbreak"
+[WARNING] Could not convert TeX math a\le b_0+\mathbb E\lambda^{\rm loss}_e, rendering as TeX:
+  thbb E\lambda^{\rm loss}_e
+                     ^
+  unexpected control sequence \rm
+  expecting "%", "\\label", "\\tag", "\\nonumber", whitespace or "\\allowbreak"
+[WARNING] Could not convert TeX math 
+  \left|(1-2Y)\Phi(y,y')-(r_z+1-r_w-2Z')\right|\le2\lambda^{\rm loss}_e .
+  \qquad \text{(31)}
+  , rendering as TeX:
+  
+                     ^
+  unexpected control sequence \rm
+  expecting "%", "\\label", "\\tag", "\\nonumber", whitespace or "\\allowbreak"
+[WARNING] Could not convert TeX math 
+  B_0=\tfrac12\left(K(e)+K(e')+2\beta_0+
+  \tfrac{F_e+F_{e'}}2+\int_{\mathcal C}
+  \big(|Y_e-Y_{e'}|+\lambda^{\rm loss}_e+\lambda^{\rm loss}_{e'}\big)\right).
+  , rendering as TeX:
+  _{e'}}2+\int_{\mathcal C}
+                     ^
+  unexpected control sequence \rm
+  expecting "%", "\\label", "\\tag", "\\nonumber", whitespace or "\\allowbreak"
+[WARNING] Could not convert TeX math 
+  Z(i,I,\sigma)_a={\bf1}_{a|_I=\sigma}\prod_{j=1}^r\lambda_{ij}^{a_j}\qquad(a\in\mathcal A).
+  , rendering as TeX:
+  
+                     ^
+  unexpected control sequence \bf
+  expecting "%", "\\label", "\\tag", "\\nonumber", whitespace or "\\allowbreak"

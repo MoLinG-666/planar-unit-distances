@@ -1,0 +1,102 @@
+structure RichCircles.Walk.Graph.{u_3, u_4} (P : Type u_3) (Q : Type u_4) [Fintype P] [Fintype Q] : Type (max u_3 u_4)
+number of parameters: 4
+fields:
+  RichCircles.Walk.Graph.edge : P → Q → Prop
+  RichCircles.Walk.Graph.dP : ℝ
+  RichCircles.Walk.Graph.dQ : ℝ
+  RichCircles.Walk.Graph.posP : 0 < self.dP
+  RichCircles.Walk.Graph.posQ : 0 < self.dQ
+  RichCircles.Walk.Graph.lowP : ∀ (x : P), self.dP ≤ ↑{q | self.edge x q}.card
+  RichCircles.Walk.Graph.lowQ : ∀ (q : Q), self.dQ ≤ ↑{x | self.edge x q}.card
+  RichCircles.Walk.Graph.common : ∀ (x y : P), x ≠ y → {q | self.edge x q ∧ self.edge y q}.card ≤ 2
+constructor:
+  RichCircles.Walk.Graph.mk.{u_3, u_4} {P : Type u_3} {Q : Type u_4} [Fintype P] [Fintype Q] (edge : P → Q → Prop)
+    (dP dQ : ℝ) (posP : 0 < dP) (posQ : 0 < dQ) (lowP : ∀ (x : P), dP ≤ ↑{q | edge x q}.card)
+    (lowQ : ∀ (q : Q), dQ ≤ ↑{x | edge x q}.card) (common : ∀ (x y : P), x ≠ y → {q | edge x q ∧ edge y q}.card ≤ 2) :
+    Graph P Q
+def RichCircles.Walk.Graph.K.{u_1, u_2} : {P : Type u_1} →
+  {Q : Type u_2} → [inst : Fintype P] → [inst_1 : Fintype Q] → Graph P Q → ℝ :=
+fun {P} {Q} [Fintype P] [Fintype Q] G => max 1 (2 * G.edges / (G.dP ^ 2 * G.dQ))
+def RichCircles.Walk.Graph.κ.{u_1, u_2} : {P : Type u_1} →
+  {Q : Type u_2} → [inst : Fintype P] → [inst_1 : Fintype Q] → Graph P Q → [Nonempty P] → Law Q :=
+fun {P} {Q} [Fintype P] [Fintype Q] G [Nonempty P] => Law.weighted G.wq ⋯ ⋯
+def RichCircles.Walk.Graph.wq.{u_1, u_2} : {P : Type u_1} →
+  {Q : Type u_2} → [inst : Fintype P] → [inst_1 : Fintype Q] → Graph P Q → Q → ℝ :=
+fun {P} {Q} [Fintype P] [Fintype Q] G q => G.dq q / G.edges
+def RichCircles.Walk.Graph.m.{u_1, u_2} : {P : Type u_1} →
+  {Q : Type u_2} → [inst : Fintype P] → [inst_1 : Fintype Q] → Graph P Q → (P → ℝ) → Q → ℝ :=
+fun {P} {Q} [Fintype P] [Fintype Q] G g q => (G.points q).E g
+def RichCircles.Walk.Partition.mean.{u_1} : {Q : Type u_1} → (π : Partition Q) → Law Q → (Q → ℝ) → π.Label → ℝ :=
+fun {Q} π κ f a => (κ.E fun q => π.ind a q * f q) / κ.E (π.ind a)
+def RichCircles.Walk.Graph.Good.{u_1, u_2} : {P : Type u_1} →
+  {Q : Type u_2} → [inst : Fintype P] → [inst_1 : Fintype Q] → [Nonempty P] → Graph P Q → ℝ → Partition Q → Prop :=
+fun {P} {Q} [Fintype P] [Fintype Q] [Nonempty P] G δ π =>
+  ∀ (g : P → ℝ), (∀ (x : P), |g x| ≤ 1) → π.error G.κ (G.m g) ≤ 2 * δ
+RichCircles.Walk.Graph.fourEdgePartition.{u_1, u_2} {P : Type u_1} {Q : Type u_2} [Fintype P] [Fintype Q] [Nonempty P]
+  (G : Graph P Q) {δ : ℝ} (hd : 0 < δ) (hu : δ < 1 / 2) (rep : 1 / G.dQ ≤ δ ^ 4 / 4) :
+  ∃ π,
+    ↑π.size ≤ 2 ^ (8 / δ ^ 8 * Real.log (G.K + 1)) ∧
+      ∀ (g : P → ℝ), (∀ (x : P), |g x| ≤ 1) → (G.κ.E fun q => |G.m g q - π.mean G.κ (G.m g) (π.tag q)|) ≤ 2 * δ
+RichCircles.Walk.Graph.simultaneousTests.{u_1, u_2, u_3} {P : Type u_1} {Q : Type u_2} [Fintype P] [Fintype Q]
+  [Nonempty P] (G : Graph P Q) {δ : ℝ} (hd : 0 < δ) (hu : δ < 1 / 2) (rep : 1 / G.dQ ≤ δ ^ 4 / 4) :
+  ∃ π,
+    ↑π.size ≤ 2 ^ G.exponent δ ∧
+      G.Good δ π ∧
+        ∀ (L : Type u_3) (ℓ : P → L) (score : L → ℝ), (∀ (a : L), |score a| ≤ 1) → π.error G.κ (G.m (score ∘ ℓ)) ≤ 2 * δ
+def RichCircles.Walk.Graph.group.{u_1, u_2} : {P : Type u_1} →
+  {Q : Type u_2} → [inst : Fintype P] → [inst_1 : Fintype Q] → Graph P Q → Partition Q → P × Q → Law Q :=
+fun {P} {Q} [Fintype P] [Fintype Q] G π e => π.draw (G.centers e.1) (π.tag e.2)
+RichCircles.Walk.Graph.groupEval.{u_1, u_2} {P : Type u_1} {Q : Type u_2} [Fintype P] [Fintype Q] (G : Graph P Q)
+  (π : Partition Q) (x : P) (q : Q) (hx : G.edge x q) (f : Q → ℝ) :
+  (G.group π (x, q)).E f = π.mean (G.centers x) f (π.tag q)
+def RichCircles.Walk.Graph.paths.{u_1, u_2, u_3} : {P : Type u_1} →
+  {Q : Type u_2} →
+    {L : Type u_3} →
+      [inst : Fintype P] →
+        [inst_1 : Fintype Q] → [Nonempty P] → Graph P Q → Partition Q → (P → L) → (Q → L) → (L → L → L → ℝ) → ℝ :=
+fun {P} {Q} {L} [Fintype P] [Fintype Q] [Nonempty P] G π f b D =>
+  G.inc.E fun e =>
+    1 / 2 * (((G.points e.2).E fun x => D (f e.1) (b e.2) (f x)) + (G.group π e).E fun q => D (b e.2) (f e.1) (b q))
+def RichCircles.Walk.eqScore.{u_1} : {L : Type u_1} → L → L → ℝ :=
+fun {L} a b => if a = b then 1 else 0
+def RichCircles.Walk.pathScore.{u_1} : {L : Type u_1} → L → L → L → ℝ :=
+fun {L} x y z => eqScore x z - 1 / 2 * (eqScore x y + eqScore y z)
+def RichCircles.Walk.freq.{u_1, u_2} : {L : Type u_1} → {X : Type u_2} → Law X → (X → L) → L → ℝ :=
+fun {L} {X} p f a => p.E fun x => eqScore (f x) a
+RichCircles.Walk.Graph.signedIdentity.{u_1, u_2} {P : Type u_1} {Q : Type u_2} [Fintype P] [Fintype Q] [Nonempty P]
+  (G : Graph P Q) (π : Partition Q) (g : P → ℝ) (b : Q → ℝ) (hb : ∀ (q : Q), |b q| ≤ 1) :
+  (G.paths π g b signed - 1 / 2 * G.inc.E fun e => (G.m g e.2 - G.n π b e) ^ 2) =
+    G.inc.E fun e => π.residual G.κ (G.m g) e.2 * (G.n π b e - b e.2)
+RichCircles.Walk.Graph.gridEstimate.{u_1, u_2, u_3} {P : Type u_1} {Q : Type u_2} {L : Type u_3} [Fintype P] [Fintype Q]
+  [Nonempty P] (G : Graph P Q) [Fintype L] (π : Partition Q) (f : P → L) (b : Q → L) {δ : ℝ} (good : G.Good δ π) :
+  |G.paths π f b pathScore - 1 / 2 * G.squareGap π f b| ≤ 4 * δ
+RichCircles.Walk.Graph.simultaneousGrids.{u_1, u_2, u_4} {P : Type u_1} {Q : Type u_2} [Fintype P] [Fintype Q]
+  [Nonempty P] (G : Graph P Q) {δ : ℝ} (hd : 0 < δ) (hu : δ < 1 / 2) (rep : 1 / G.dQ ≤ δ ^ 4 / 4) :
+  ∃ part,
+    ↑part.size ≤ 2 ^ (8 / δ ^ 8 * Real.log (G.K + 1)) ∧
+      G.Good δ part ∧
+        ∀ (A : Type u_4) [inst : Fintype A] (pointLabel : P → A) (centerLabel : Q → A),
+          |G.paths part pointLabel centerLabel pathScore -
+                1 / 2 *
+                  G.inc.E fun e => ∑ c, (freq (G.points e.2) pointLabel c - freq (G.group part e) centerLabel c) ^ 2| ≤
+            4 * δ
+'RichCircles.Walk.Graph.fourEdgePartition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.simultaneousTests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.gridEstimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.simultaneousGrids' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RichCircles.Walk.occupied.{u_1, u_2, u_3} : {P : Type u_1} →
+  {Q : Type u_2} → {L : Type u_3} → [Fintype P] → [Fintype Q] → (P → L) → (Q → L) → Finset L :=
+fun {P} {Q} {L} [Fintype P] [Fintype Q] f b => Finset.image f Finset.univ ∪ Finset.image b Finset.univ
+RichCircles.Walk.Graph.simultaneousFamily.{u_1, u_2, u_4, u_5} {P : Type u_1} {Q : Type u_2} [Fintype P] [Fintype Q]
+  [Nonempty P] (G : Graph P Q) {δ : ℝ} (hd : 0 < δ) (hu : δ < 1 / 2) (rep : 1 / G.dQ ≤ δ ^ 4 / 4) :
+  ∃ π,
+    ↑π.size ≤ 2 ^ (8 / δ ^ 8 * Real.log (G.K + 1)) ∧
+      G.Good δ π ∧
+        ∀ (I : Type u_4) (A : I → Type u_5) (f : (i : I) → P → A i) (b : (i : I) → Q → A i) (i : I),
+          |G.paths π (f i) (b i) pathScore -
+                1 / 2 *
+                  G.inc.E fun e =>
+                    ∑ c ∈ occupied (f i) (b i), (freq (G.points e.2) (f i) c - freq (G.group π e) (b i) c) ^ 2| ≤
+            4 * δ
+'RichCircles.Walk.Graph.anyGrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RichCircles.Walk.Graph.simultaneousFamily' depends on axioms: [propext, Classical.choice, Quot.sound]

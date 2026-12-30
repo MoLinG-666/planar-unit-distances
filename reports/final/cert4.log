@@ -1,0 +1,8 @@
+Exact Dirichlet sum 323051315641/11812500000 <= 27.4
+20 delta = 0   degrees, leaves, depth (32, 10, 9, 6)
+20 delta = 5   degrees, leaves, depth (32, 10, 8, 5)
+20 delta = 11   degrees, leaves, depth (32, 10, 11, 6)
+20 delta = 20   degrees, leaves, depth (32, 10, 7, 4)
+Upper bound, sign -1  degrees, leaves, depth (8, 4, 1, 0)
+Upper bound, sign 1  degrees, leaves, depth (8, 4, 5, 4)
+All certificates passed.

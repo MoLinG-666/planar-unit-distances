@@ -1,0 +1,32 @@
+244 modules, 5 workers
+15.2 163 / 244 QuantDet 14.7s
+34.5 164 / 244 QuantNumBase 34.2s
+56.2 165 / 244 QuantExplicit 21.7s
+57.6 166 / 244 QuantVectorWalk 23.2s
+62.4 167 / 244 QuantNumDisk 27.9s
+FAILED QuantNumBudget 1 QuantNumBudget.lean:46:9: error: Tactic `unfold` failed to unfold `tau` in
+  -2 * bC - 4 * bB ≤ 1.03 / 10 ^ 14 * (S + 1) ∧ -4 * bB ≤ 1.03 / 10 ^ 14 * (S + 1)
+
+78.3 168 / 244 QuantNumGrid 43.8s
+81.7 169 / 244 QuantVectorCondition 15.3s
+82.9 170 / 244 QuantDiscGrid 20.5s
+83.6 171 / 244 QuantVectorStep 26.0s
+105.5 172 / 244 QuantDiscGroup 22.6s
+108.3 173 / 244 QuantNumClip 26.7s
+110.4 174 / 244 QuantNumGraph 32.2s
+110.8 175 / 244 QuantVectorRound 27.2s
+128.7 176 / 244 QuantDiscSelect 23.2s
+132.8 177 / 244 QuantVector 21.9s
+133.8 178 / 244 QuantNumInput 23.3s
+134.1 179 / 244 QuantDepth 77.9s
+143.9 180 / 244 QuantNumMoment 35.5s
+158.4 181 / 244 QuantGroups 25.7s
+163.7 182 / 244 QuantUnit 19.8s
+165.3 183 / 244 QuantDiscWindow 36.5s
+168.3 184 / 244 QuantPick 34.2s
+172.7 185 / 244 QuantNumLabels 38.8s
+187.2 186 / 244 QuantDiscLayout 21.9s
+190.7 187 / 244 QuantNumStar 18.0s
+205.0 188 / 244 QuantNumCuts 14.3s
+227.9 189 / 244 QuantNumMinority 22.9s
+Built 189 in 227.9 s, failed {'QuantNumBudget'} blocking 54 modules

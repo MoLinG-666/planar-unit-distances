@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+cd /root/unit-distance
+source utilities/leanenv
+here=$PWD
+cd "$SRC/batteries"
+lean -o Batteries/Tactic/OpenPrivate.olean Batteries/Tactic/OpenPrivate.lean
+cd "$SRC/mathlib"
+for x in Lean IO Hashing; do lean -o Cache/$x.olean Cache/$x.lean; done
+modules=$(cd "$RCD"; grep -hE '^(public |meta )*import Mathlib' *.lean RichCircles/*.lean | cut -d" " -f 3 | sort -u)
+lean --run $here/utilities/HashList.lean $modules >$UDD/hashlist
+wc -l $UDD/hashlist
+head $UDD/hashlist

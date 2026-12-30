@@ -1,0 +1,8 @@
+pandoc 3.9
+Python 3.12.3 | typst 0.15.2 | PyMuPDF 1.25.5
+Identical source: proof36/UD-36.md SHA-256 9c031c51e84ae1aea7dcfc55ac1b085b8a0a5196bb9b4f4093e2ce07b33291bf
+Identical source: proof36/UD-36.typ SHA-256 0541abd0a1ea59937124849591543d245b196b924fe4fd64e7a7b2cdff09f50b
+proof36/UD-36.pdf 20/20 page boxes, text and RGB rasterizations match at 72 dpi. Bookmarks match.
+Identical source: manuscript/UD-Final.typ SHA-256 0d1db11b9fa99d1402b32d855f9e6ac8d88898d3b7434960f8fc700f53f8d6b3
+manuscript/UD-Final.pdf 22/22 page boxes, text and RGB rasterizations match at 72 dpi. Bookmarks match.
+Typesetting comparison passed. This checks reproduction, not mathematical correctness.

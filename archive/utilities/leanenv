@@ -1,0 +1,9 @@
+export UDROOT=/dev/shm/udlean
+export UDD=/run/udlean
+export PATH=$UDROOT/sq/bin:$PATH
+export SRC=$UDD/src
+export LEAN_SRC_PATH=$(echo $SRC/* | tr ' ' ':')
+export LEAN_PATH="$LEAN_SRC_PATH"
+export RCD=/root/unit-distance/references/RichUnitCircles-Lean
+export WORK=$UDROOT/work
+export LEAN_PATH="$WORK:$UDROOT/math/.lake/build/lib/lean:$(echo $UDROOT/math/.lake/packages/*/.lake/build/lib/lean | tr ' ' ':'):$LEAN_SRC_PATH"
